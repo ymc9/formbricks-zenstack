@@ -39,7 +39,10 @@ const checkSurveyFollowUpsPermission = async (organizationId: string): Promise<v
     throw new ResourceNotFoundError("Organization", organizationId);
   }
 
-  const isSurveyFollowUpsEnabled = await getSurveyFollowUpsPermission(organizationBilling.plan);
+  const isSurveyFollowUpsEnabled = await getSurveyFollowUpsPermission(
+    // ZEN_TODO: json value
+    (organizationBilling as any).plan
+  );
   if (!isSurveyFollowUpsEnabled) {
     throw new OperationNotAllowedError("Survey follow ups are not enabled for this organization");
   }

@@ -1,7 +1,6 @@
 import "server-only";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
-import { prisma } from "@formbricks/database";
+import { DisplaySelect, Prisma, prisma } from "@formbricks/database";
 import { ZId } from "@formbricks/types/common";
 import { TDisplay, TDisplayFilters } from "@formbricks/types/displays";
 import { DatabaseError } from "@formbricks/types/errors";
@@ -14,7 +13,7 @@ export const selectDisplay = {
   surveyId: true,
   contactId: true,
   status: true,
-} satisfies Prisma.DisplaySelect;
+} satisfies DisplaySelect;
 
 export const getDisplayCountBySurveyId = reactCache(
   async (surveyId: string, filters?: TDisplayFilters): Promise<number> => {

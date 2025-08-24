@@ -1,6 +1,6 @@
 import { TOrganizationProject } from "@/modules/organization/settings/api-keys/types/api-keys";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { DatabaseError } from "@formbricks/types/errors";
 

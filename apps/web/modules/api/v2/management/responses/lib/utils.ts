@@ -1,9 +1,9 @@
 import { buildCommonFilterQuery, pickCommonFilter } from "@/modules/api/v2/management/lib/utils";
 import { TGetResponsesFilter } from "@/modules/api/v2/management/responses/types/responses";
-import { Prisma } from "@prisma/client";
+import { ResponseFindManyArgs } from "@formbricks/database";
 
 export const getResponsesQuery = (environmentIds: string[], params?: TGetResponsesFilter) => {
-  let query: Prisma.ResponseFindManyArgs = {
+  let query: ResponseFindManyArgs = {
     where: {
       survey: {
         environmentId: { in: environmentIds },
@@ -38,7 +38,7 @@ export const getResponsesQuery = (environmentIds: string[], params?: TGetRespons
   const baseFilter = pickCommonFilter(params);
 
   if (baseFilter) {
-    query = buildCommonFilterQuery<Prisma.ResponseFindManyArgs>(query, baseFilter);
+    query = buildCommonFilterQuery<ResponseFindManyArgs>(query, baseFilter);
   }
 
   return query;

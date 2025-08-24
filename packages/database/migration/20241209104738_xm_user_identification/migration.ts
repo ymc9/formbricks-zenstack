@@ -1,7 +1,11 @@
+/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* eslint-disable @typescript-eslint/restrict-template-expressions */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable no-constant-condition -- Required for the while loop */
 /* eslint-disable @typescript-eslint/no-unnecessary-condition -- Required for a while loop here */
 import { createId } from "@paralleldrive/cuid2";
-import { Prisma } from "@prisma/client";
+import { sql } from "@zenstackhq/runtime";
 import { logger } from "@formbricks/logger";
 import type { MigrationScript } from "../../src/scripts/migration-runner";
 
@@ -112,13 +116,13 @@ export const xmUserIdentification: MigrationScript = {
       SELECT id, "environmentId" 
       FROM "ContactAttributeKey" 
       WHERE "key" = 'userId' 
-      AND "environmentId" IN (${Prisma.join(contacts.map((c) => c.environmentId))})
+      AND "environmentId" IN (${sql.join(contacts.map((c: any) => c.environmentId))})
     `;
 
       // Create a map for quick lookup
-      const attributeMap = new Map(userIdAttributeKeys.map((ak) => [ak.environmentId, ak.id]));
+      const attributeMap = new Map(userIdAttributeKeys.map((ak: any) => [ak.environmentId, ak.id]));
 
-      const attributeData = contacts.map((contact) => {
+      const attributeData = contacts.map((contact: any) => {
         const userIdAttributeKey = attributeMap.get(contact.environmentId);
         if (!userIdAttributeKey) {
           throw new Error(`Attribute key for userId not found for environment ${contact.environmentId}`);
@@ -143,12 +147,12 @@ export const xmUserIdentification: MigrationScript = {
         "attributeKeyId"
       )
       SELECT 
-        unnest(${Prisma.sql`ARRAY[${attributeData.map((d) => d.id)}]`}),
-        unnest(${Prisma.sql`ARRAY[${attributeData.map((d) => d.created_at)}]`}),
-        unnest(${Prisma.sql`ARRAY[${attributeData.map((d) => d.updated_at)}]`}),
-        unnest(${Prisma.sql`ARRAY[${attributeData.map((d) => d.contactId)}]`}),
-        unnest(${Prisma.sql`ARRAY[${attributeData.map((d) => d.value)}]`}),
-        unnest(${Prisma.sql`ARRAY[${attributeData.map((d) => d.attributeKeyId)}]`})
+        unnest(${sql`ARRAY[${attributeData.map((d: any) => d.id)}]`}),
+        unnest(${sql`ARRAY[${attributeData.map((d: any) => d.created_at)}]`}),
+        unnest(${sql`ARRAY[${attributeData.map((d: any) => d.updated_at)}]`}),
+        unnest(${sql`ARRAY[${attributeData.map((d: any) => d.contactId)}]`}),
+        unnest(${sql`ARRAY[${attributeData.map((d: any) => d.value)}]`}),
+        unnest(${sql`ARRAY[${attributeData.map((d: any) => d.attributeKeyId)}]`})
       ON CONFLICT ("contactId", "attributeKeyId") DO UPDATE 
       SET 
         "value" = EXCLUDED."value",
@@ -156,11 +160,11 @@ export const xmUserIdentification: MigrationScript = {
     `;
 
       // Clear userId from contacts
-      await tx.$queryRaw(Prisma.sql`
+      await tx.$queryRaw`
       UPDATE "Contact" 
       SET "userId" = NULL
-      WHERE id IN (${Prisma.join(contacts.map((c) => c.id))})
-    `);
+      WHERE id IN (${contacts.map((c: any) => c.id).join(", ")})
+    `;
 
       processedContacts += contacts.length;
 

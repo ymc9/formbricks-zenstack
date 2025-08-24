@@ -18,7 +18,7 @@ import { getIsMultiOrgEnabled } from "@/modules/ee/license-check/lib/utils";
 import { sendInviteAcceptedEmail, sendVerificationEmail } from "@/modules/email";
 import { z } from "zod";
 import { InvalidInputError, UnknownError } from "@formbricks/types/errors";
-import { ZUser, ZUserEmail, ZUserLocale, ZUserName, ZUserPassword } from "@formbricks/types/user";
+import { TUser, ZUser, ZUserEmail, ZUserLocale, ZUserName, ZUserPassword } from "@formbricks/types/user";
 
 const ZCreatedUser = ZUser.pick({
   name: true,
@@ -75,12 +75,13 @@ async function createUserSafely(
   let userAlreadyExisted = false;
 
   try {
-    user = await createUser({
+    // ZEN_TODO: json value
+    user = (await createUser({
       email: email.toLowerCase(),
       name,
       password: hashedPassword,
       locale: userLocale,
-    });
+    })) as TUser;
   } catch (error) {
     if (error instanceof InvalidInputError) {
       userAlreadyExisted = true;

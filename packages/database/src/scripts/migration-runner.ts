@@ -1,19 +1,22 @@
-import { type Prisma, PrismaClient } from "@prisma/client";
+import { type ClientContract, ZenStackClient } from "@zenstackhq/runtime";
+import { PostgresDialect } from "kysely";
 import { exec } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { Pool } from "pg";
 import { logger } from "@formbricks/logger";
+import { type SchemaType, schema } from "../zenstack/schema";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const execAsync = promisify(exec);
 
 export interface DataMigrationContext {
-  prisma: PrismaClient;
+  prisma: ClientContract<SchemaType>;
   tx: Omit<
-    PrismaClient<Prisma.PrismaClientOptions, never>,
+    ClientContract<SchemaType>,
     "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends"
   >;
 }
@@ -25,8 +28,14 @@ export interface MigrationScript {
   type: "data" | "schema";
 }
 
-const prisma = new PrismaClient();
-const TRANSACTION_TIMEOUT = 30 * 60 * 1000; // 30 minutes
+const prisma = new ZenStackClient(schema, {
+  dialect: new PostgresDialect({
+    pool: new Pool({
+      connectionString: process.env.DATABASE_URL,
+    }),
+  }),
+});
+// const TRANSACTION_TIMEOUT = 30 * 60 * 1000; // 30 minutes
 
 // Determine if we're running from built or source code
 const isBuilt = __filename.split(path.sep).includes("dist");
@@ -104,8 +113,8 @@ const runSingleMigration = async (migration: MigrationScript, index: number): Pr
           }
 
           logger.info(`Data migration ${migration.name} completed successfully`);
-        },
-        { timeout: TRANSACTION_TIMEOUT }
+        }
+        // { timeout: TRANSACTION_TIMEOUT }
       );
     } catch (error) {
       // Record migration failure
@@ -294,7 +303,10 @@ export async function applyMigrations(): Promise<void> {
   }
 }
 
-async function isSchemaMigrationApplied(migrationName: string, prismaClient: PrismaClient): Promise<boolean> {
+async function isSchemaMigrationApplied(
+  migrationName: string,
+  prismaClient: ClientContract<SchemaType>
+): Promise<boolean> {
   try {
     const applied: unknown[] = await prismaClient.$queryRaw`
          SELECT 1

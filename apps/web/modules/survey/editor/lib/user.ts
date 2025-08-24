@@ -1,6 +1,5 @@
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
-import { prisma } from "@formbricks/database";
+import { Prisma, prisma } from "@formbricks/database";
 import { DatabaseError } from "@formbricks/types/errors";
 import { TUserLocale } from "@formbricks/types/user";
 
@@ -36,7 +35,8 @@ export const getUserLocale = reactCache(async (id: string): Promise<TUserLocale 
     if (!user) {
       return undefined;
     }
-    return user.locale;
+    // ZEN_TODO: json value
+    return user.locale as TUserLocale;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);

@@ -28,7 +28,8 @@ export const authenticateRequest = async (
     hashedApiKey,
     apiKeyId: apiKeyData.id,
     organizationId: apiKeyData.organizationId,
-    organizationAccess: apiKeyData.organizationAccess,
+    // ZEN_TODO: json value
+    organizationAccess: apiKeyData.organizationAccess as any,
   };
   return ok(authentication);
 };

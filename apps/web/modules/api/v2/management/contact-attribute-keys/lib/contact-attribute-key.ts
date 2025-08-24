@@ -4,10 +4,9 @@ import {
   TGetContactAttributeKeysFilter,
 } from "@/modules/api/v2/management/contact-attribute-keys/types/contact-attribute-keys";
 import { ApiErrorResponseV2 } from "@/modules/api/v2/types/api-error";
-import { ContactAttributeKey, Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { ContactAttributeKey, ContactAttributeKeyCreateArgs, Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
 import { Result, err, ok } from "@formbricks/types/error-handlers";
 
 export const getContactAttributeKeys = reactCache(
@@ -40,7 +39,7 @@ export const createContactAttributeKey = async (
   const { environmentId, name, description, key } = contactAttributeKey;
 
   try {
-    const prismaData: Prisma.ContactAttributeKeyCreateInput = {
+    const prismaData: ContactAttributeKeyCreateArgs["data"] = {
       environment: {
         connect: {
           id: environmentId,
@@ -59,25 +58,27 @@ export const createContactAttributeKey = async (
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (
-        error.code === PrismaErrorType.RecordDoesNotExist ||
-        error.code === PrismaErrorType.RelatedRecordDoesNotExist
+        true
+        // ZEN_TODO: error
+        // error.code === PrismaErrorType.RecordDoesNotExist ||
+        // error.code === PrismaErrorType.RelatedRecordDoesNotExist
       ) {
         return err({
           type: "not_found",
           details: [{ field: "contactAttributeKey", issue: "not found" }],
         });
       }
-      if (error.code === PrismaErrorType.UniqueConstraintViolation) {
-        return err({
-          type: "conflict",
-          details: [
-            {
-              field: "contactAttributeKey",
-              issue: `Contact attribute key with "${contactAttributeKey.key}" already exists`,
-            },
-          ],
-        });
-      }
+      // if (error.code === PrismaErrorType.UniqueConstraintViolation) {
+      //   return err({
+      //     type: "conflict",
+      //     details: [
+      //       {
+      //         field: "contactAttributeKey",
+      //         issue: `Contact attribute key with "${contactAttributeKey.key}" already exists`,
+      //       },
+      //     ],
+      //   });
+      // }
     }
     return err({
       type: "internal_server_error",

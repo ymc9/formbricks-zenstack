@@ -1,8 +1,8 @@
 import "server-only";
 import { validateInputs } from "@/lib/utils/validate";
-import { Environment, Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
 import { z } from "zod";
+import { Environment, Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { DatabaseError, ResourceNotFoundError } from "@formbricks/types/errors";

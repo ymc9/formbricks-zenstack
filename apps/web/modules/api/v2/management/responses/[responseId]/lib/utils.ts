@@ -1,6 +1,6 @@
 import { deleteFile } from "@/lib/storage/service";
 import { ApiErrorResponseV2 } from "@/modules/api/v2/types/api-error";
-import { Response, Survey } from "@prisma/client";
+import { Response, Survey } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { Result, okVoid } from "@formbricks/types/error-handlers";
 import { TSurveyQuestionTypeEnum } from "@formbricks/types/surveys/types";
@@ -10,10 +10,14 @@ export const findAndDeleteUploadedFilesInResponse = async (
   questions: Survey["questions"]
 ): Promise<Result<void, ApiErrorResponseV2>> => {
   const fileUploadQuestions = new Set(
-    questions.filter((question) => question.type === TSurveyQuestionTypeEnum.FileUpload).map((q) => q.id)
+    // ZEN_TODO: json value
+    (questions as any[])
+      .filter((question) => question.type === TSurveyQuestionTypeEnum.FileUpload)
+      .map((q) => q.id)
   );
 
-  const fileUrls = Object.entries(responseData)
+  // ZEN_TODO: json value
+  const fileUrls = Object.entries(responseData as any)
     .filter(([questionId]) => fileUploadQuestions.has(questionId))
     .flatMap(([, questionResponse]) => questionResponse as string[]);
 

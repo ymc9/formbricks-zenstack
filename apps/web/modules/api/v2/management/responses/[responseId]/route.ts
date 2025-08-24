@@ -13,6 +13,7 @@ import { getSurveyQuestions } from "@/modules/api/v2/management/responses/[respo
 import { ApiErrorResponseV2 } from "@/modules/api/v2/types/api-error";
 import { hasPermission } from "@/modules/organization/settings/api-keys/lib/utils";
 import { z } from "zod";
+import { TSurveyQuestion } from "@formbricks/types/surveys/types";
 import { ZResponseIdSchema, ZResponseUpdateSchema } from "./types/responses";
 
 export const GET = async (request: Request, props: { params: Promise<{ responseId: string }> }) =>
@@ -157,7 +158,8 @@ export const PUT = (request: Request, props: { params: Promise<{ responseId: str
         return handleApiError(request, questionsResponse.error as ApiErrorResponseV2, auditLog);
       }
 
-      if (!validateFileUploads(body.data, questionsResponse.data.questions)) {
+      // ZEN_TODO: json value
+      if (!validateFileUploads(body.data, questionsResponse.data.questions as unknown as TSurveyQuestion[])) {
         return handleApiError(
           request,
           {
@@ -171,7 +173,8 @@ export const PUT = (request: Request, props: { params: Promise<{ responseId: str
       // Validate response data for "other" options exceeding character limit
       const otherResponseInvalidQuestionId = validateOtherOptionLengthForMultipleChoice({
         responseData: body.data,
-        surveyQuestions: questionsResponse.data.questions,
+        // ZEN_TODO: json value
+        surveyQuestions: questionsResponse.data.questions as unknown as TSurveyQuestion[],
         responseLanguage: body.language ?? undefined,
       });
 

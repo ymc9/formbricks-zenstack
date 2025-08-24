@@ -1,6 +1,6 @@
 import { isResourceFilter } from "@/modules/ee/contacts/segments/lib/utils";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { ContactWhereInput } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { err, ok } from "@formbricks/types/error-handlers";
 import {
@@ -15,13 +15,13 @@ import { getSegment } from "../segments";
 
 // Type for the result of the segment filter to prisma query generation
 export type SegmentFilterQueryResult = {
-  whereClause: Prisma.ContactWhereInput;
+  whereClause: ContactWhereInput;
 };
 
 /**
  * Builds a Prisma where clause from a segment attribute filter
  */
-const buildAttributeFilterWhereClause = (filter: TSegmentAttributeFilter): Prisma.ContactWhereInput => {
+const buildAttributeFilterWhereClause = (filter: TSegmentAttributeFilter): ContactWhereInput => {
   const { root, qualifier, value } = filter;
   const { contactAttributeKey } = root;
   const { operator } = qualifier;
@@ -58,7 +58,7 @@ const buildAttributeFilterWhereClause = (filter: TSegmentAttributeFilter): Prism
         value: {},
       },
     },
-  } satisfies Prisma.ContactWhereInput;
+  } satisfies ContactWhereInput;
 
   // Apply the appropriate operator to the attribute value
   switch (operator) {
@@ -102,7 +102,7 @@ const buildAttributeFilterWhereClause = (filter: TSegmentAttributeFilter): Prism
 /**
  * Builds a Prisma where clause from a person filter
  */
-const buildPersonFilterWhereClause = (filter: TSegmentPersonFilter): Prisma.ContactWhereInput => {
+const buildPersonFilterWhereClause = (filter: TSegmentPersonFilter): ContactWhereInput => {
   const { personIdentifier } = filter.root;
 
   if (personIdentifier === "userId") {
@@ -122,7 +122,7 @@ const buildPersonFilterWhereClause = (filter: TSegmentPersonFilter): Prisma.Cont
 /**
  * Builds a Prisma where clause from a device filter
  */
-const buildDeviceFilterWhereClause = (filter: TSegmentDeviceFilter): Prisma.ContactWhereInput => {
+const buildDeviceFilterWhereClause = (filter: TSegmentDeviceFilter): ContactWhereInput => {
   const { root, qualifier, value } = filter;
   const { type } = root;
   const { operator } = qualifier;
@@ -136,7 +136,7 @@ const buildDeviceFilterWhereClause = (filter: TSegmentDeviceFilter): Prisma.Cont
         value: {},
       },
     },
-  } satisfies Prisma.ContactWhereInput;
+  } satisfies ContactWhereInput;
 
   if (operator === "equals") {
     baseQuery.attributes.some.value = { equals: String(value), mode: "insensitive" };
@@ -153,7 +153,7 @@ const buildDeviceFilterWhereClause = (filter: TSegmentDeviceFilter): Prisma.Cont
 const buildSegmentFilterWhereClause = async (
   filter: TSegmentSegmentFilter,
   segmentPath: Set<string>
-): Promise<Prisma.ContactWhereInput> => {
+): Promise<ContactWhereInput> => {
   const { root } = filter;
   const { segmentId } = root;
 
@@ -184,7 +184,7 @@ const buildSegmentFilterWhereClause = async (
 const processSingleFilter = async (
   filter: TSegmentFilter,
   segmentPath: Set<string>
-): Promise<Prisma.ContactWhereInput> => {
+): Promise<ContactWhereInput> => {
   const { root } = filter;
 
   switch (root.type) {
@@ -207,17 +207,17 @@ const processSingleFilter = async (
 const processFilters = async (
   filters: TBaseFilters,
   segmentPath: Set<string>
-): Promise<Prisma.ContactWhereInput> => {
+): Promise<ContactWhereInput> => {
   if (filters.length === 0) return {};
 
-  const query: { AND: Prisma.ContactWhereInput[]; OR: Prisma.ContactWhereInput[] } = {
+  const query: { AND: ContactWhereInput[]; OR: ContactWhereInput[] } = {
     AND: [],
     OR: [],
   };
 
   for (let i = 0; i < filters.length; i++) {
     const { resource, connector } = filters[i];
-    let whereClause: Prisma.ContactWhereInput;
+    let whereClause: ContactWhereInput;
 
     // Process the resource based on its type
     if (isResourceFilter(resource)) {

@@ -1,8 +1,6 @@
 import "server-only";
 import { validateInputs } from "@/lib/utils/validate";
-import { Prisma } from "@prisma/client";
-import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
+import { Prisma, prisma } from "@formbricks/database";
 import { ZString } from "@formbricks/types/common";
 import { ResourceNotFoundError } from "@formbricks/types/errors";
 import { TMembership, TMembershipUpdateInput, ZMembershipUpdateInput } from "@formbricks/types/memberships";
@@ -63,9 +61,10 @@ export const updateMembership = async (
     return membership;
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      (error.code === PrismaErrorType.RecordDoesNotExist ||
-        error.code === PrismaErrorType.RelatedRecordDoesNotExist)
+      error instanceof Prisma.PrismaClientKnownRequestError
+      // ZEN_TODO: error
+      // && (error.code === PrismaErrorType.RecordDoesNotExist ||
+      //   error.code === PrismaErrorType.RelatedRecordDoesNotExist)
     ) {
       throw new ResourceNotFoundError("Membership", `userId: ${userId}, organizationId: ${organizationId}`);
     }

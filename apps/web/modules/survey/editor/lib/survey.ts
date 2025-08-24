@@ -3,8 +3,7 @@ import { TriggerUpdate } from "@/modules/survey/editor/types/survey-trigger";
 import { getActionClasses } from "@/modules/survey/lib/action-class";
 import { getOrganizationAIKeys, getOrganizationIdFromEnvironmentId } from "@/modules/survey/lib/organization";
 import { getSurvey, selectSurvey } from "@/modules/survey/lib/survey";
-import { ActionClass, Prisma } from "@prisma/client";
-import { prisma } from "@formbricks/database";
+import { ActionClass, Prisma, SegmentUpdateArgs, prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { DatabaseError, InvalidInputError, ResourceNotFoundError } from "@formbricks/types/errors";
 import { TSegment, ZSegmentFilters } from "@formbricks/types/segment";
@@ -90,14 +89,16 @@ export const updateSurvey = async (updatedSurvey: TSurvey): Promise<TSurvey> => 
 
         try {
           // update the segment:
-          let updatedInput: Prisma.SegmentUpdateInput = {
-            ...segment,
+          let updatedInput: SegmentUpdateArgs["data"] = {
+            // ZEN_TODO: json value
+            ...(segment as any),
             surveys: undefined,
           };
 
           if (segment.surveys) {
             updatedInput = {
-              ...segment,
+              // ZEN_TODO: json value
+              ...(segment as any),
               surveys: {
                 connect: segment.surveys.map((surveyId) => ({ id: surveyId })),
               },
@@ -271,15 +272,16 @@ export const updateSurvey = async (updatedSurvey: TSurvey): Promise<TSurvey> => 
     let surveySegment: TSegment | null = null;
     if (prismaSurvey.segment) {
       surveySegment = {
-        ...prismaSurvey.segment,
+        // ZEN_TODO: json value
+        ...(prismaSurvey.segment as any),
         surveys: prismaSurvey.segment.surveys.map((survey) => survey.id),
       };
     }
 
     // TODO: Fix this, this happens because the survey type "web" is no longer in the zod types but its required in the schema for migration
-    // @ts-expect-error
     const modifiedSurvey: TSurvey = {
-      ...prismaSurvey, // Properties from prismaSurvey
+      // ZEN_TODO: json value
+      ...(prismaSurvey as any),
       displayPercentage: Number(prismaSurvey.displayPercentage) || null,
       segment: surveySegment,
     };

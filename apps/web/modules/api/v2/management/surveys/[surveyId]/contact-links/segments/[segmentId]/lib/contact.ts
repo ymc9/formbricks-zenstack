@@ -7,6 +7,7 @@ import { cache as reactCache } from "react";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { err, ok } from "@formbricks/types/error-handlers";
+import { TBaseFilters } from "@formbricks/types/segment";
 
 export const getContactsInSegment = reactCache(
   async (surveyId: string, segmentId: string, limit: number, skip: number, attributeKeys?: string) => {
@@ -45,7 +46,8 @@ export const getContactsInSegment = reactCache(
 
       const segmentFilterToPrismaQueryResult = await segmentFilterToPrismaQuery(
         segment.id,
-        segment.filters,
+        // ZEN_TODO: json value
+        segment.filters as unknown as TBaseFilters,
         segment.environmentId
       );
 

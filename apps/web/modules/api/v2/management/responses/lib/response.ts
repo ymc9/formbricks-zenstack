@@ -12,8 +12,7 @@ import { getResponsesQuery } from "@/modules/api/v2/management/responses/lib/uti
 import { TGetResponsesFilter, TResponseInput } from "@/modules/api/v2/management/responses/types/responses";
 import { ApiErrorResponseV2 } from "@/modules/api/v2/types/api-error";
 import { ApiResponseWithMeta } from "@/modules/api/v2/types/api-success";
-import { Prisma, Response } from "@prisma/client";
-import { prisma } from "@formbricks/database";
+import { Response, ResponseCreateArgs, prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { Result, err, ok } from "@formbricks/types/error-handlers";
 
@@ -48,7 +47,7 @@ export const createResponse = async (
       }
     }
 
-    const prismaData: Prisma.ResponseCreateInput = {
+    const prismaData: ResponseCreateArgs["data"] = {
       survey: {
         connect: {
           id: surveyId,
@@ -89,12 +88,14 @@ export const createResponse = async (
       }
 
       const responsesCount = responsesCountResult.data;
-      const responsesLimit = billingData.limits?.monthly.responses;
+      // ZEN_TODO: json value
+      const responsesLimit = (billingData as any).limits?.monthly.responses;
 
       if (responsesLimit && responsesCount >= responsesLimit) {
         try {
           await sendPlanLimitsReachedEventToPosthogWeekly(environmentId, {
-            plan: billingData.plan,
+            // ZEN_TODO: json value
+            plan: (billingData as any).plan,
             limits: {
               projects: null,
               monthly: {

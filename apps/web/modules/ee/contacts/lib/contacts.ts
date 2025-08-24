@@ -4,9 +4,8 @@ import { validateInputs } from "@/lib/utils/validate";
 import { getContactSurveyLink } from "@/modules/ee/contacts/lib/contact-survey-link";
 import { segmentFilterToPrismaQuery } from "@/modules/ee/contacts/segments/lib/filter/prisma-query";
 import { getSegment } from "@/modules/ee/contacts/segments/lib/segments";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
-import { prisma } from "@formbricks/database";
+import { ContactGetPayload, ContactSelect, ContactWhereInput, Prisma, prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { ZId, ZOptionalNumber, ZOptionalString } from "@formbricks/types/common";
 import { DatabaseError, ValidationError } from "@formbricks/types/errors";
@@ -105,10 +104,10 @@ const selectContact = {
       },
     },
   },
-} satisfies Prisma.ContactSelect;
+} satisfies ContactSelect;
 
-export const buildContactWhereClause = (environmentId: string, search?: string): Prisma.ContactWhereInput => {
-  const whereClause: Prisma.ContactWhereInput = { environmentId };
+export const buildContactWhereClause = (environmentId: string, search?: string): ContactWhereInput => {
+  const whereClause: ContactWhereInput = { environmentId };
 
   if (search) {
     whereClause.OR = [
@@ -247,7 +246,7 @@ export const createContactsFromCSV = async (
     // Map emails to existing contacts
     const emailToContactMap = new Map<
       string,
-      Prisma.ContactGetPayload<{
+      ContactGetPayload<{
         select: {
           id: true;
           attributes: {

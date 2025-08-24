@@ -30,7 +30,8 @@ export const authenticateRequest = async (request: NextRequest): Promise<TAuthen
     hashedApiKey,
     apiKeyId: apiKeyData.id,
     organizationId: apiKeyData.organizationId,
-    organizationAccess: apiKeyData.organizationAccess,
+    // ZEN_TODO: typed JSON
+    organizationAccess: apiKeyData.organizationAccess as any,
   };
 
   return authentication;

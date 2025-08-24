@@ -1,6 +1,7 @@
 import { getIsSpamProtectionEnabled } from "@/modules/ee/license-check/lib/utils";
 import { getOrganizationBilling } from "@/modules/survey/lib/survey";
 import { OperationNotAllowedError, ResourceNotFoundError } from "@formbricks/types/errors";
+import { TOrganizationBilling } from "@formbricks/types/organizations";
 
 /**
  * Checks if the organization has spam protection enabled.
@@ -15,7 +16,10 @@ export const checkSpamProtectionPermission = async (organizationId: string): Pro
     throw new ResourceNotFoundError("Organization", organizationId);
   }
 
-  const isSpamProtectionEnabled = await getIsSpamProtectionEnabled(organizationBilling.plan);
+  // ZEN_TODO: json value
+  const isSpamProtectionEnabled = await getIsSpamProtectionEnabled(
+    (organizationBilling as unknown as TOrganizationBilling).plan
+  );
   if (!isSpamProtectionEnabled) {
     throw new OperationNotAllowedError("Spam protection is not enabled for this organization");
   }

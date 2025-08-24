@@ -1,9 +1,8 @@
 import { TContactAttributeKeyUpdateSchema } from "@/modules/api/v2/management/contact-attribute-keys/[contactAttributeKeyId]/types/contact-attribute-keys";
 import { ApiErrorResponseV2 } from "@/modules/api/v2/types/api-error";
-import { ContactAttributeKey, Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { ContactAttributeKey, Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
 import { Result, err, ok } from "@formbricks/types/error-handlers";
 
 export const getContactAttributeKey = reactCache(async (contactAttributeKeyId: string) => {
@@ -56,25 +55,28 @@ export const updateContactAttributeKey = async (
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (
-        error.code === PrismaErrorType.RecordDoesNotExist ||
-        error.code === PrismaErrorType.RelatedRecordDoesNotExist
+        true
+        // ZEN_TODO: error
+        // error.code === PrismaErrorType.RecordDoesNotExist ||
+        // error.code === PrismaErrorType.RelatedRecordDoesNotExist
       ) {
         return err({
           type: "not_found",
           details: [{ field: "contactAttributeKey", issue: "not found" }],
         });
       }
-      if (error.code === PrismaErrorType.UniqueConstraintViolation) {
-        return err({
-          type: "conflict",
-          details: [
-            {
-              field: "contactAttributeKey",
-              issue: `Contact attribute key with "${contactAttributeKeyInput.key}" already exists`,
-            },
-          ],
-        });
-      }
+      // ZEN_TODO: error
+      // if (error.code === PrismaErrorType.UniqueConstraintViolation) {
+      //   return err({
+      //     type: "conflict",
+      //     details: [
+      //       {
+      //         field: "contactAttributeKey",
+      //         issue: `Contact attribute key with "${contactAttributeKeyInput.key}" already exists`,
+      //       },
+      //     ],
+      //   });
+      // }
     }
     return err({
       type: "internal_server_error",
@@ -107,8 +109,10 @@ export const deleteContactAttributeKey = async (
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (
-        error.code === PrismaErrorType.RecordDoesNotExist ||
-        error.code === PrismaErrorType.RelatedRecordDoesNotExist
+        true
+        // ZEN_TODO: error
+        // error.code === PrismaErrorType.RecordDoesNotExist ||
+        // error.code === PrismaErrorType.RelatedRecordDoesNotExist
       ) {
         return err({
           type: "not_found",

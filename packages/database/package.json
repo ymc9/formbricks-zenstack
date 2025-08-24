@@ -17,6 +17,11 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./db-types": {
+      "types": "./dist/db-types.d.ts",
+      "import": "./dist/db-types.js",
+      "require": "./dist/db-types.cjs"
+    },
     "./types/*": {
       "import": "./types/*.ts"
     },
@@ -36,7 +41,7 @@
     "db:setup": "pnpm db:migrate:dev && pnpm db:create-saml-database:dev",
     "db:start": "pnpm db:setup",
     "format": "prisma format",
-    "generate": "prisma generate",
+    "generate": "zen generate && prisma generate",
     "lint": "eslint ./src --fix",
     "generate-data-migration": "tsx ./src/scripts/generate-data-migration.ts",
     "create-migration": "dotenv -e ../../.env -- tsx ./src/scripts/create-migration.ts"
@@ -45,12 +50,17 @@
     "@formbricks/logger": "workspace:*",
     "@paralleldrive/cuid2": "2.2.2",
     "@prisma/client": "6.13.0",
-    "zod": "3.24.4",
+    "@zenstackhq/runtime": "catalog:",
+    "client^6.14.0": "link:@prisma/client^6.14.0",
+    "pg": "8.16.3",
+    "zod": "^3.25.0",
     "zod-openapi": "4.2.4"
   },
   "devDependencies": {
     "@formbricks/config-typescript": "workspace:*",
     "@formbricks/eslint-config": "workspace:*",
+    "@types/pg": "8.15.5",
+    "@zenstackhq/cli": "catalog:",
     "dotenv-cli": "8.0.0",
     "glob": "11.0.2",
     "prisma": "6.13.0",
@@ -58,5 +68,8 @@
     "ts-node": "10.9.2",
     "vite": "6.3.5",
     "vite-plugin-dts": "4.5.3"
+  },
+  "zenstack": {
+    "schema": "./src/zenstack/schema.zmodel"
   }
 }

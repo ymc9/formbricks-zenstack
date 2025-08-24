@@ -7,11 +7,10 @@ import { checkForInvalidImagesInQuestions } from "@/lib/survey/utils";
 import { TriggerUpdate } from "@/modules/survey/editor/types/survey-trigger";
 import { getActionClasses } from "@/modules/survey/lib/action-class";
 import { selectSurvey } from "@/modules/survey/lib/survey";
-import { ActionClass, Prisma } from "@prisma/client";
-import { prisma } from "@formbricks/database";
+import { ActionClass, Prisma, SurveyCreateArgs, prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { DatabaseError, InvalidInputError, ResourceNotFoundError } from "@formbricks/types/errors";
-import { TSurvey, TSurveyCreateInput } from "@formbricks/types/surveys/types";
+import { TSurvey, TSurveyCreateInput, TSurveyQuestion } from "@formbricks/types/surveys/types";
 
 export const createSurvey = async (
   environmentId: string,
@@ -28,7 +27,7 @@ export const createSurvey = async (
     const actionClasses = await getActionClasses(environmentId);
 
     // @ts-expect-error
-    let data: Omit<Prisma.SurveyCreateInput, "environment"> = {
+    let data: Omit<SurveyCreateArgs["data"], "environment"> = {
       ...restSurveyBody,
       // TODO: Create with attributeFilters
       triggers: restSurveyBody.triggers
@@ -63,9 +62,14 @@ export const createSurvey = async (
       delete data.followUps;
     }
 
-    if (data.questions) checkForInvalidImagesInQuestions(data.questions);
+    if (data.questions)
+      checkForInvalidImagesInQuestions(
+        // ZEN_TODO: json value
+        data.questions as unknown as TSurveyQuestion[]
+      );
 
     const survey = await prisma.survey.create({
+      // @ts-ignore
       data: {
         ...data,
         environment: {
@@ -107,12 +111,14 @@ export const createSurvey = async (
     }
 
     // TODO: Fix this, this happens because the survey type "web" is no longer in the zod types but its required in the schema for migration
-    // @ts-expect-error
     const transformedSurvey: TSurvey = {
       ...survey,
+      // @ts-expect-error
       ...(survey.segment && {
         segment: {
+          // @ts-expect-error
           ...survey.segment,
+          // @ts-expect-error
           surveys: survey.segment.surveys.map((survey) => survey.id),
         },
       }),

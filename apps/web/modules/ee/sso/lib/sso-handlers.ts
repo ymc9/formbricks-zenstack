@@ -17,8 +17,8 @@ import {
 } from "@/modules/ee/license-check/lib/utils";
 import { getFirstOrganization } from "@/modules/ee/sso/lib/organization";
 import { createDefaultTeamMembership, getOrganizationByTeamId } from "@/modules/ee/sso/lib/team";
-import type { IdentityProvider, Organization } from "@prisma/client";
 import type { Account } from "next-auth";
+import type { IdentityProvider, Organization } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import type { TUser, TUserNotificationSettings } from "@formbricks/types/user";
@@ -305,7 +305,10 @@ export const handleSsoCallback = async ({
         return false;
       }
 
-      const isAccessControlAllowed = await getAccessControlPermission(organization.billing.plan);
+      const isAccessControlAllowed = await getAccessControlPermission(
+        // ZEN_TODO: json value
+        (organization.billing as any).plan
+      );
       if (!isAccessControlAllowed && !callbackUrl) {
         contextLogger.debug(
           {
@@ -372,12 +375,18 @@ export const handleSsoCallback = async ({
       }
 
       const updatedNotificationSettings: TUserNotificationSettings = {
-        ...userProfile.notificationSettings,
+        // ZEN_TODO: json value
+        ...(userProfile.notificationSettings as any),
         alert: {
-          ...userProfile.notificationSettings?.alert,
+          // ZEN_TODO: json value
+          ...(userProfile.notificationSettings as any)?.alert,
         },
         unsubscribedOrganizationIds: Array.from(
-          new Set([...(userProfile.notificationSettings?.unsubscribedOrganizationIds || []), organization.id])
+          new Set([
+            ...// ZEN_TODO: json value
+            ((userProfile.notificationSettings as any)?.unsubscribedOrganizationIds || []),
+            organization.id,
+          ])
         ),
       };
 

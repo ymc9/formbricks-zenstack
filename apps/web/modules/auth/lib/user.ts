@@ -1,8 +1,7 @@
 import { validateInputs } from "@/lib/utils/validate";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
 import { ZId } from "@formbricks/types/common";
 import { DatabaseError, InvalidInputError, ResourceNotFoundError } from "@formbricks/types/errors";
 import { TUserCreateInput, TUserUpdateInput, ZUserEmail, ZUserUpdateInput } from "@formbricks/types/user";
@@ -27,8 +26,9 @@ export const updateUser = async (id: string, data: TUserUpdateInput) => {
     return updatedUser;
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === PrismaErrorType.RecordDoesNotExist
+      error instanceof Prisma.PrismaClientKnownRequestError
+      // ZEN_TODO: error
+      // && error.code === PrismaErrorType.RecordDoesNotExist
     ) {
       throw new ResourceNotFoundError("User", id);
     }
@@ -50,8 +50,9 @@ export const updateUserLastLoginAt = async (email: string) => {
     });
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === PrismaErrorType.RecordDoesNotExist
+      error instanceof Prisma.PrismaClientKnownRequestError
+      // ZEN_TODO: error
+      // && error.code === PrismaErrorType.RecordDoesNotExist
     ) {
       throw new ResourceNotFoundError("email", email);
     }
@@ -130,8 +131,9 @@ export const createUser = async (data: TUserCreateInput) => {
     return user;
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === PrismaErrorType.UniqueConstraintViolation
+      error instanceof Prisma.PrismaClientKnownRequestError
+      // ZEN_TODO: error
+      // && error.code === PrismaErrorType.UniqueConstraintViolation
     ) {
       throw new InvalidInputError("User with this email already exists");
     }

@@ -8,9 +8,9 @@ import {
   TUserTeam,
   ZTeamSettingsFormSchema,
 } from "@/modules/ee/teams/team-list/types/team";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
 import { z } from "zod";
+import { Prisma, TeamUpdateArgs } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { ZId } from "@formbricks/types/common";
 import { DatabaseError, InvalidInputError, ResourceNotFoundError } from "@formbricks/types/errors";
@@ -361,7 +361,7 @@ export const updateTeamDetails = async (teamId: string, data: TTeamSettingsFormS
     }
 
     // Now build the payload using the arrays computed above
-    const payload: Prisma.TeamUpdateInput = {
+    const payload: TeamUpdateArgs["data"] = {
       name: currentTeamDetails.name !== name ? name : undefined,
       teamUsers: {
         deleteMany: {

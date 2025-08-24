@@ -1,9 +1,8 @@
 import "server-only";
 import { validateInputs } from "@/lib/utils/validate";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
 import { ZId, ZString } from "@formbricks/types/common";
 import { DatabaseError, ResourceNotFoundError } from "@formbricks/types/errors";
 
@@ -26,7 +25,8 @@ export const updateOrganizationEmailLogoUrl = async (
       where: { id: organizationId },
       data: {
         whitelabel: {
-          ...organization.whitelabel,
+          // ZEN_TODO: json value
+          ...(organization.whitelabel as any),
           logoUrl,
         },
       },
@@ -47,8 +47,9 @@ export const updateOrganizationEmailLogoUrl = async (
     return true;
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === PrismaErrorType.RecordDoesNotExist
+      error instanceof Prisma.PrismaClientKnownRequestError
+      // ZEN_TODO: error
+      // && error.code === PrismaErrorType.RecordDoesNotExist
     ) {
       throw new ResourceNotFoundError("Organization", organizationId);
     }
@@ -86,7 +87,8 @@ export const removeOrganizationEmailLogoUrl = async (organizationId: string): Pr
       where: { id: organizationId },
       data: {
         whitelabel: {
-          ...organization.whitelabel,
+          // ZEN_TODO: json value
+          ...(organization.whitelabel as any),
           logoUrl: null,
         },
       },
@@ -95,8 +97,9 @@ export const removeOrganizationEmailLogoUrl = async (organizationId: string): Pr
     return true;
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === PrismaErrorType.RecordDoesNotExist
+      error instanceof Prisma.PrismaClientKnownRequestError
+      // ZEN_TODO: error
+      // && error.code === PrismaErrorType.RecordDoesNotExist
     ) {
       throw new ResourceNotFoundError("Organization", organizationId);
     }
@@ -114,7 +117,8 @@ export const getOrganizationLogoUrl = reactCache(async (organizationId: string):
         whitelabel: true,
       },
     });
-    return organization?.whitelabel?.logoUrl ?? null;
+    // ZEN_TODO: json value
+    return (organization?.whitelabel as any)?.logoUrl ?? null;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);

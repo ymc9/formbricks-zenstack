@@ -72,7 +72,8 @@ export const POST = withV1ApiWrapper({
         };
       }
 
-      const actionClass: TActionClass = await createActionClass(environmentId, inputValidation.data);
+      // ZEN_TODO: json value
+      const actionClass: TActionClass = (await createActionClass(environmentId, inputValidation.data)) as any;
       auditLog.targetId = actionClass.id;
       auditLog.newObject = actionClass;
       return {

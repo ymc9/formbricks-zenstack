@@ -1,4 +1,4 @@
-import { ProjectTeamPermission, TeamUserRole } from "@prisma/client";
+import { ProjectTeamPermission, TeamUserRole } from "@formbricks/database/db-types";
 
 export const TeamPermissionMapping = {
   [ProjectTeamPermission.read]: "Read",

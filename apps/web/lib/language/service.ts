@@ -1,5 +1,5 @@
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { ZId } from "@formbricks/types/common";
@@ -21,7 +21,7 @@ const languageSelect = {
   projectId: true,
   createdAt: true,
   updatedAt: true,
-};
+} as const;
 
 export const getLanguage = async (languageId: string): Promise<TLanguage & { projectId: string }> => {
   try {

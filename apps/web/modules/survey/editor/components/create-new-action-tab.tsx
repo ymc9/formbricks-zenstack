@@ -93,7 +93,10 @@ export const CreateNewActionTab = ({
     if (setLocalSurvey) {
       setLocalSurvey((prev) => ({
         ...prev,
-        triggers: prev.triggers.concat({ actionClass: newActionClass }),
+        triggers: prev.triggers.concat({
+          // ZEN_TODO: json value
+          actionClass: newActionClass as any,
+        }),
       }));
     }
 

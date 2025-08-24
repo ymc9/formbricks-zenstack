@@ -1,6 +1,6 @@
 import { type InviteWithCreator } from "@/modules/auth/invite/types/invites";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { DatabaseError, ResourceNotFoundError } from "@formbricks/types/errors";
 

@@ -3,10 +3,8 @@ import { BILLING_LIMITS, ITEMS_PER_PAGE, PROJECT_FEATURE_KEYS } from "@/lib/cons
 import { getProjects } from "@/lib/project/service";
 import { updateUser } from "@/lib/user/service";
 import { getBillingPeriodStartDate } from "@/lib/utils/billing";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
-import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
+import { OrganizationSelect, Prisma, prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { ZId, ZOptionalNumber, ZString } from "@formbricks/types/common";
 import { DatabaseError, ResourceNotFoundError } from "@formbricks/types/errors";
@@ -19,7 +17,7 @@ import {
 import { TUserNotificationSettings } from "@formbricks/types/user";
 import { validateInputs } from "../utils/validate";
 
-export const select: Prisma.OrganizationSelect = {
+export const select: OrganizationSelect = {
   id: true,
   createdAt: true,
   updatedAt: true,
@@ -54,7 +52,8 @@ export const getOrganizationsByUserId = reactCache(
       if (!organizations) {
         throw new ResourceNotFoundError("Organizations by UserId", userId);
       }
-      return organizations;
+      // ZEN_TODO: json value
+      return organizations as unknown as TOrganization[];
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         throw new DatabaseError(error.message);
@@ -85,7 +84,8 @@ export const getOrganizationByEnvironmentId = reactCache(
         select: { ...select, memberships: true }, // include memberships
       });
 
-      return organization;
+      // ZEN_TODO: json value
+      return organization as unknown as TOrganization;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         logger.error(error, "Error getting organization by environment id");
@@ -107,7 +107,8 @@ export const getOrganization = reactCache(async (organizationId: string): Promis
       },
       select,
     });
-    return organization;
+    // ZEN_TODO: json value
+    return organization as unknown as TOrganization;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);
@@ -126,6 +127,7 @@ export const createOrganization = async (
     const organization = await prisma.organization.create({
       data: {
         ...organizationInput,
+        // ZEN_TODO: json value
         billing: {
           plan: PROJECT_FEATURE_KEYS.FREE,
           limits: {
@@ -138,12 +140,13 @@ export const createOrganization = async (
           stripeCustomerId: null,
           periodStart: new Date(),
           period: "monthly",
-        },
+        } as any,
       },
       select,
     });
 
-    return organization;
+    // ZEN_TODO: json value
+    return organization as unknown as TOrganization;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);
@@ -162,7 +165,8 @@ export const updateOrganization = async (
       where: {
         id: organizationId,
       },
-      data,
+      // ZEN_TODO: json value
+      data: data as any,
       select: { ...select, memberships: true, projects: { select: { environments: true } } }, // include memberships & environments
     });
 
@@ -172,11 +176,12 @@ export const updateOrganization = async (
       projects: undefined,
     };
 
-    return organization;
+    // ZEN_TODO: json value
+    return organization as unknown as TOrganization;
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === PrismaErrorType.RecordDoesNotExist
+      error instanceof Prisma.PrismaClientKnownRequestError
+      // ZEN_TODO: error && error.code === PrismaErrorType.RecordDoesNotExist
     ) {
       throw new ResourceNotFoundError("Organization", organizationId);
     }
@@ -284,14 +289,16 @@ export const subscribeOrganizationMembersToSurveyResponses = async (
       throw new ResourceNotFoundError("User", createdBy);
     }
 
-    if (surveyCreator.notificationSettings?.unsubscribedOrganizationIds?.includes(organizationId)) {
+    // ZEN_TODO: json value
+    if ((surveyCreator.notificationSettings as any)?.unsubscribedOrganizationIds?.includes(organizationId)) {
       return;
     }
 
     const defaultSettings = { alert: {} };
     const updatedNotificationSettings: TUserNotificationSettings = {
       ...defaultSettings,
-      ...surveyCreator.notificationSettings,
+      // ZEN_TODO: json value
+      ...(surveyCreator.notificationSettings as any),
     };
 
     updatedNotificationSettings.alert[surveyId] = true;
@@ -335,7 +342,8 @@ export const getOrganizationsWhereUserIsSingleOwner = reactCache(
           memberships: undefined, // Remove memberships from the return object to match TOrganization type
         }));
 
-      return filteredOrgs;
+      // ZEN_TODO: json value
+      return filteredOrgs as unknown as TOrganization[];
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         throw new DatabaseError(error.message);

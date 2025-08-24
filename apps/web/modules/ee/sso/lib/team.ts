@@ -3,9 +3,9 @@ import { DEFAULT_TEAM_ID } from "@/lib/constants";
 import { getMembershipByUserIdOrganizationId } from "@/lib/membership/service";
 import { validateInputs } from "@/lib/utils/validate";
 import { createTeamMembership } from "@/modules/auth/signup/lib/team";
-import { Organization, Team } from "@prisma/client";
 import { cache as reactCache } from "react";
 import { z } from "zod";
+import { Organization, Team } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 

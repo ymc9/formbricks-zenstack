@@ -7,8 +7,8 @@ import {
 } from "@/modules/api/v2/organizations/[organizationId]/project-teams/types/project-teams";
 import { ApiErrorResponseV2 } from "@/modules/api/v2/types/api-error";
 import { ApiResponseWithMeta } from "@/modules/api/v2/types/api-success";
-import { ProjectTeam } from "@prisma/client";
 import { z } from "zod";
+import { ProjectTeam } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { Result, err, ok } from "@formbricks/types/error-handlers";
 

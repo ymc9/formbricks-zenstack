@@ -1,5 +1,5 @@
-import { Organization } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { Organization } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 

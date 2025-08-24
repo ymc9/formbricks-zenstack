@@ -1,6 +1,4 @@
-import { Prisma } from "@prisma/client";
-import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
+import { Prisma, prisma } from "@formbricks/database";
 import { ResourceNotFoundError } from "@formbricks/types/errors";
 import { TUser, TUserUpdateInput } from "@formbricks/types/user";
 
@@ -30,11 +28,13 @@ export const updateUser = async (personId: string, data: TUserUpdateInput): Prom
       },
     });
 
-    return updatedUser;
+    // ZEN_TODO: json value
+    return updatedUser as TUser;
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === PrismaErrorType.RecordDoesNotExist
+      error instanceof Prisma.PrismaClientKnownRequestError
+      // ZEN_TODO: error
+      // && error.code === PrismaErrorType.RecordDoesNotExist
     ) {
       throw new ResourceNotFoundError("User", personId);
     }

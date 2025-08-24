@@ -1,9 +1,15 @@
 import { getSurvey } from "@/lib/survey/service";
 import { validateInputs } from "@/lib/utils/validate";
 import { isResourceFilter, searchForAttributeKeyInSegment } from "@/modules/ee/contacts/segments/lib/utils";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
-import { prisma } from "@formbricks/database";
+import {
+  Prisma,
+  SegmentCreateArgs,
+  SegmentGetPayload,
+  SegmentSelect,
+  SegmentUpdateArgs,
+  prisma,
+} from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { ZId, ZString } from "@formbricks/types/common";
 import {
@@ -30,7 +36,7 @@ import {
   ZSegmentUpdateInput,
 } from "@formbricks/types/segment";
 
-export type PrismaSegment = Prisma.SegmentGetPayload<{
+export type PrismaSegment = SegmentGetPayload<{
   include: {
     surveys: {
       select: {
@@ -56,13 +62,14 @@ export const selectSegment = {
       status: true,
     },
   },
-} satisfies Prisma.SegmentSelect;
+} satisfies SegmentSelect;
 
 export const transformPrismaSegment = (segment: PrismaSegment): TSegment => {
+  // ZEN_TODO: json value
   return {
     ...segment,
     surveys: segment.surveys.map((survey) => survey.id),
-  };
+  } as unknown as TSegment;
 };
 
 export const getSegment = reactCache(async (segmentId: string): Promise<TSegment> => {
@@ -118,12 +125,13 @@ export const createSegment = async (segmentCreateInput: TSegmentCreateInput): Pr
 
   const { description, environmentId, filters, isPrivate, surveyId, title } = segmentCreateInput;
 
-  let data: Prisma.SegmentCreateArgs["data"] = {
+  let data: SegmentCreateArgs["data"] = {
     environmentId,
     title,
     description,
     isPrivate,
-    filters,
+    // ZEN_TODO: json value
+    filters: filters as any,
   };
 
   if (surveyId) {
@@ -194,7 +202,8 @@ export const cloneSegment = async (segmentId: string, surveyId: string): Promise
         description: segment.description,
         isPrivate: segment.isPrivate,
         environmentId: segment.environmentId,
-        filters: segment.filters,
+        // ZEN_TODO: json value
+        filters: segment.filters as any,
         surveys: {
           connect: {
             id: surveyId,
@@ -310,13 +319,16 @@ export const updateSegment = async (segmentId: string, data: TSegmentUpdateInput
   validateInputs([segmentId, ZId], [data, ZSegmentUpdateInput]);
 
   try {
-    let updatedInput: Prisma.SegmentUpdateInput = {
-      ...data,
+    let updatedInput: SegmentUpdateArgs["data"] = {
+      // ZEN_TODO: json value
+      ...(data as any),
       surveys: undefined,
     };
 
     if (data.surveys) {
       updatedInput = {
+        // ZEN_TODO: json value
+        ...(data as any),
         ...data,
         surveys: {
           connect: data.surveys.map((surveyId) => ({ id: surveyId })),
@@ -362,7 +374,11 @@ export const getSegmentsByAttributeKey = reactCache(async (environmentId: string
     const clonedSegments = structuredClone(segments);
 
     const filteredSegments = clonedSegments.filter((segment) => {
-      return searchForAttributeKeyInSegment(segment.filters, attributeKey);
+      return searchForAttributeKeyInSegment(
+        // ZEN_TODO: json value
+        segment.filters as unknown as TBaseFilters,
+        attributeKey
+      );
     });
 
     return filteredSegments;

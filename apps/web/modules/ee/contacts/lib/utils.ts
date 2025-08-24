@@ -1,5 +1,5 @@
 import { TContactWithAttributes, TTransformPersonInput } from "@/modules/ee/contacts/types/contact";
-import { Prisma } from "@prisma/client";
+import { ContactAttributeGetPayload } from "@formbricks/database";
 import { TContactAttributes } from "@formbricks/types/contact-attribute";
 
 export const getContactIdentifier = (contactAttributes: TContactAttributes | null): string => {
@@ -7,7 +7,7 @@ export const getContactIdentifier = (contactAttributes: TContactAttributes | nul
 };
 
 export const convertPrismaContactAttributes = (
-  prismaAttributes: Prisma.ContactAttributeGetPayload<{
+  prismaAttributes: ContactAttributeGetPayload<{
     select: { value: true; attributeKey: { select: { key: true; name: true } } };
   }>[]
 ): TContactAttributes => {

@@ -1,7 +1,7 @@
 import { validateInputs } from "@/lib/utils/validate";
-import { ActionClass } from "@prisma/client";
 import { cache as reactCache } from "react";
 import { z } from "zod";
+import { ActionClass } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { DatabaseError } from "@formbricks/types/errors";
 

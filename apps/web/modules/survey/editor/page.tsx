@@ -23,6 +23,7 @@ import { getResponseCountBySurveyId } from "@/modules/survey/lib/response";
 import { getOrganizationBilling, getSurvey } from "@/modules/survey/lib/survey";
 import { ErrorComponent } from "@/modules/ui/components/error-component";
 import { getTranslate } from "@/tolgee/server";
+import { TOrganizationBillingPlan } from "@formbricks/types/organizations";
 import { SurveyEditor } from "./components/survey-editor";
 import { getUserLocale } from "./lib/user";
 
@@ -65,9 +66,11 @@ export const SurveyEditorPage = async (props) => {
   const locale = session.user.id ? await getUserLocale(session.user.id) : undefined;
 
   const isUserTargetingAllowed = await getIsContactsEnabled();
-  const isMultiLanguageAllowed = await getMultiLanguagePermission(organizationBilling.plan);
-  const isSurveyFollowUpsAllowed = await getSurveyFollowUpsPermission(organizationBilling.plan);
-  const isSpamProtectionAllowed = await getIsSpamProtectionEnabled(organizationBilling.plan);
+  // ZEN_TODO: json value
+  const plan = (organizationBilling as any).plan as TOrganizationBillingPlan;
+  const isMultiLanguageAllowed = await getMultiLanguagePermission(plan);
+  const isSurveyFollowUpsAllowed = await getSurveyFollowUpsPermission(plan);
+  const isSpamProtectionAllowed = await getIsSpamProtectionEnabled(plan);
 
   const userEmail = await getUserEmail(session.user.id);
   const projectLanguages = await getProjectLanguages(projectWithTeamIds.id);
@@ -104,7 +107,8 @@ export const SurveyEditorPage = async (props) => {
       isMultiLanguageAllowed={isMultiLanguageAllowed}
       isSpamProtectionAllowed={isSpamProtectionAllowed}
       projectLanguages={projectLanguages}
-      plan={organizationBilling.plan}
+      // ZEN_TODO: json value
+      plan={plan}
       isFormbricksCloud={IS_FORMBRICKS_CLOUD}
       isUnsplashConfigured={!!UNSPLASH_ACCESS_KEY}
       isCxMode={isCxMode}

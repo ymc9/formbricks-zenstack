@@ -1,9 +1,8 @@
 import "server-only";
 import { TagError } from "@/modules/projects/settings/types/tag";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
 import { ZId, ZOptionalNumber, ZString } from "@formbricks/types/common";
 import { Result, err, ok } from "@formbricks/types/error-handlers";
 import { TTag } from "@formbricks/types/tags";
@@ -63,12 +62,13 @@ export const createTag = async (
     return ok(tag);
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === PrismaErrorType.UniqueConstraintViolation) {
-        return err({
-          code: TagError.TAG_NAME_ALREADY_EXISTS,
-          message: "Tag with this name already exists",
-        });
-      }
+      // ZEN_TODO: error
+      // if (error.code === PrismaErrorType.UniqueConstraintViolation) {
+      return err({
+        code: TagError.TAG_NAME_ALREADY_EXISTS,
+        message: "Tag with this name already exists",
+      });
+      // }
     }
     return err({
       code: TagError.UNEXPECTED_ERROR,

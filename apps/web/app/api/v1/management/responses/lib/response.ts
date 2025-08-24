@@ -9,10 +9,8 @@ import { getResponseContact } from "@/lib/response/service";
 import { calculateTtcTotal } from "@/lib/response/utils";
 import { captureTelemetry } from "@/lib/telemetry";
 import { validateInputs } from "@/lib/utils/validate";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
-import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
+import { JsonObject, Prisma, ResponseCreateArgs, ResponseSelect, prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { ZId, ZOptionalNumber } from "@formbricks/types/common";
 import { TContactAttributes } from "@formbricks/types/contact-attribute";
@@ -57,7 +55,7 @@ export const responseSelection = {
       },
     },
   },
-} satisfies Prisma.ResponseSelect;
+} satisfies ResponseSelect;
 
 export const createResponse = async (responseInput: TResponseInput): Promise<TResponse> => {
   validateInputs([responseInput, ZResponseInput]);
@@ -93,7 +91,7 @@ export const createResponse = async (responseInput: TResponseInput): Promise<TRe
 
     const ttc = initialTtc ? (finished ? calculateTtcTotal(initialTtc) : initialTtc) : {};
 
-    const prismaData: Prisma.ResponseCreateInput = {
+    const prismaData: ResponseCreateArgs["data"] = {
       survey: {
         connect: {
           id: surveyId,
@@ -111,7 +109,7 @@ export const createResponse = async (responseInput: TResponseInput): Promise<TRe
         },
         contactAttributes: contact.attributes,
       }),
-      ...(meta && ({ meta } as Prisma.JsonObject)),
+      ...(meta && ({ meta } as JsonObject)),
       singleUseId,
       ...(variables && { variables }),
       ttc: ttc,
@@ -125,7 +123,8 @@ export const createResponse = async (responseInput: TResponseInput): Promise<TRe
     });
 
     const response: TResponse = {
-      ...responsePrisma,
+      // ZEN_TODO: json value
+      ...(responsePrisma as any),
       contact: contact
         ? {
             id: contact.id,
@@ -161,9 +160,10 @@ export const createResponse = async (responseInput: TResponseInput): Promise<TRe
     return response;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === PrismaErrorType.RelatedRecordDoesNotExist) {
-        throw new DatabaseError("Display ID does not exist");
-      }
+      // ZEN_TODO: error
+      // if (error.code === PrismaErrorType.RelatedRecordDoesNotExist) {
+      //   throw new DatabaseError("Display ID does not exist");
+      // }
       throw new DatabaseError(error.message);
     }
 
@@ -194,7 +194,8 @@ export const getResponsesByEnvironmentIds = reactCache(
       const transformedResponses: TResponse[] = await Promise.all(
         responses.map((responsePrisma) => {
           return {
-            ...responsePrisma,
+            // ZEN_TODO: json value
+            ...(responsePrisma as any),
             contact: getResponseContact(responsePrisma),
             tags: responsePrisma.tags.map((tagPrisma: { tag: TTag }) => tagPrisma.tag),
           };

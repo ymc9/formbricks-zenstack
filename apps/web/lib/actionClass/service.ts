@@ -1,10 +1,8 @@
 "use server";
 
 import "server-only";
-import { ActionClass, Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
-import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
+import { ActionClass, ActionClassSelect, Prisma, prisma } from "@formbricks/database";
 import { TActionClass, TActionClassInput, ZActionClassInput } from "@formbricks/types/action-classes";
 import { ZId, ZOptionalNumber, ZString } from "@formbricks/types/common";
 import { DatabaseError, ResourceNotFoundError } from "@formbricks/types/errors";
@@ -21,14 +19,15 @@ const selectActionClass = {
   key: true,
   noCodeConfig: true,
   environmentId: true,
-} satisfies Prisma.ActionClassSelect;
+} satisfies ActionClassSelect;
 
 export const getActionClasses = reactCache(
   async (environmentId: string, page?: number): Promise<TActionClass[]> => {
     validateInputs([environmentId, ZId], [page, ZOptionalNumber]);
 
     try {
-      return await prisma.actionClass.findMany({
+      // ZEN_TODO: json value
+      return (await prisma.actionClass.findMany({
         where: {
           environmentId: environmentId,
         },
@@ -38,7 +37,7 @@ export const getActionClasses = reactCache(
         orderBy: {
           createdAt: "asc",
         },
-      });
+      })) as TActionClass[];
     } catch (error) {
       throw new DatabaseError(`Database error when fetching actions for environment ${environmentId}`);
     }
@@ -59,7 +58,8 @@ export const getActionClassByEnvironmentIdAndName = reactCache(
         select: selectActionClass,
       });
 
-      return actionClass;
+      // ZEN_TODO: json value
+      return actionClass as TActionClass | null;
     } catch (error) {
       throw new DatabaseError(`Database error when fetching action`);
     }
@@ -77,7 +77,8 @@ export const getActionClass = reactCache(async (actionClassId: string): Promise<
       select: selectActionClass,
     });
 
-    return actionClass;
+    // ZEN_TODO: json value
+    return actionClass as TActionClass | null;
   } catch (error) {
     throw new DatabaseError(`Database error when fetching action`);
   }
@@ -95,7 +96,8 @@ export const deleteActionClass = async (actionClassId: string): Promise<TActionC
     });
     if (actionClass === null) throw new ResourceNotFoundError("Action", actionClassId);
 
-    return actionClass;
+    // ZEN_TODO: json value
+    return actionClass as TActionClass;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);
@@ -131,11 +133,13 @@ export const createActionClass = async (
     return actionClassPrisma;
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === PrismaErrorType.UniqueConstraintViolation
+      error instanceof Prisma.PrismaClientKnownRequestError
+      // && error.code === PrismaErrorType.UniqueConstraintViolation
     ) {
       throw new DatabaseError(
-        `Action with ${error.meta?.target?.[0]} ${actionClass[error.meta?.target?.[0]]} already exists`
+        // ZEN_TODO: error
+        "message"
+        // `Action with ${error.meta?.target?.[0]} ${actionClass[error.meta?.target?.[0]]} already exists`
       );
     }
 
@@ -177,15 +181,19 @@ export const updateActionClass = async (
       },
     });
 
-    return result;
+    // ZEN_TODO: json value
+    return result as TActionClass;
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === PrismaErrorType.UniqueConstraintViolation
+      error instanceof Prisma.PrismaClientKnownRequestError
+      // ZEN_TODO: error
+      // && error.code === PrismaErrorType.UniqueConstraintViolation
     ) {
-      throw new DatabaseError(
-        `Action with ${error.meta?.target?.[0]} ${inputActionClass[error.meta?.target?.[0]]} already exists`
-      );
+      // ZEN_TODO: error
+      // throw new DatabaseError(
+      //   `Action with ${error.meta?.target?.[0]} ${inputActionClass[error.meta?.target?.[0]]} already exists`
+      // );
+      throw new DatabaseError("message");
     }
 
     if (error instanceof Prisma.PrismaClientKnownRequestError) {

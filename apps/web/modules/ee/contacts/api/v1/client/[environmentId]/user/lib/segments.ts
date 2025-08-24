@@ -2,13 +2,13 @@ import { validateInputs } from "@/lib/utils/validate";
 import { createCacheKey } from "@/modules/cache/lib/cacheKeys";
 import { withCache } from "@/modules/cache/lib/withCache";
 import { evaluateSegment } from "@/modules/ee/contacts/segments/lib/segments";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { ZId, ZString } from "@formbricks/types/common";
 import { DatabaseError } from "@formbricks/types/errors";
-import { TBaseFilter } from "@formbricks/types/segment";
+import { TBaseFilter, TBaseFilters } from "@formbricks/types/segment";
 
 export const getSegments = reactCache((environmentId: string) =>
   withCache(
@@ -68,11 +68,13 @@ export const getPersonSegmentIds = async (
           contactId: contactId,
           userId: contactUserId,
         },
-        segment.filters
+        // ZEN_TODO: json value
+        segment.filters as unknown as TBaseFilters
       );
 
       if (isIncluded) {
-        personSegments.push(segment);
+        // ZEN_TODO: json value
+        personSegments.push(segment as any);
       }
     }
 

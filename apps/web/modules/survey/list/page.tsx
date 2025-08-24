@@ -14,6 +14,7 @@ import { PlusIcon } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { TProjectConfig, TProjectStyling } from "@formbricks/types/project";
 import { TTemplateRole } from "@formbricks/types/templates";
 
 export const metadata: Metadata = {
@@ -46,7 +47,12 @@ export const SurveysPage = async ({
 
   const { session, isBilling, environment, isReadOnly } = await getEnvironmentAuth(params.environmentId);
 
-  const prefilledFilters = [project?.config.channel, project.config.industry, searchParams.role ?? null];
+  // ZEN_TODO: json value
+  const prefilledFilters = [
+    (project.config as TProjectConfig).channel,
+    (project.config as TProjectConfig).industry,
+    searchParams.role ?? null,
+  ];
 
   if (isBilling) {
     return redirect(`/environments/${params.environmentId}/settings/billing`);
@@ -54,7 +60,7 @@ export const SurveysPage = async ({
 
   const surveyCount = await getSurveyCount(params.environmentId);
 
-  const currentProjectChannel = project.config.channel ?? null;
+  const currentProjectChannel = (project.config as TProjectConfig).channel ?? null;
   const locale = (await getUserLocale(session.user.id)) ?? DEFAULT_LOCALE;
   const CreateSurveyButton = () => {
     return (
@@ -69,7 +75,8 @@ export const SurveysPage = async ({
 
   const projectWithRequiredProps = {
     ...project,
-    brandColor: project.styling?.brandColor?.light ?? null,
+    // ZEN_TODO: json value
+    brandColor: (project?.config as TProjectStyling)?.brandColor?.light ?? null,
     highlightBorderColor: null,
   };
 

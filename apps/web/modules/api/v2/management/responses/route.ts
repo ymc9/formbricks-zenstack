@@ -8,8 +8,9 @@ import { getSurveyQuestions } from "@/modules/api/v2/management/responses/[respo
 import { ZGetResponsesFilter, ZResponseInput } from "@/modules/api/v2/management/responses/types/responses";
 import { ApiErrorResponseV2 } from "@/modules/api/v2/types/api-error";
 import { hasPermission } from "@/modules/organization/settings/api-keys/lib/utils";
-import { Response } from "@prisma/client";
 import { NextRequest } from "next/server";
+import { Response } from "@formbricks/database";
+import { TSurveyQuestion } from "@formbricks/types/surveys/types";
 import { createResponse, getResponses } from "./lib/response";
 
 export const GET = async (request: NextRequest) =>
@@ -93,7 +94,8 @@ export const POST = async (request: Request) =>
         return handleApiError(request, surveyQuestions.error as ApiErrorResponseV2, auditLog); // NOSONAR // We need to assert or we get a type error
       }
 
-      if (!validateFileUploads(body.data, surveyQuestions.data.questions)) {
+      // ZEN_TODO: json value
+      if (!validateFileUploads(body.data, surveyQuestions.data.questions as unknown as TSurveyQuestion[])) {
         return handleApiError(
           request,
           {
@@ -107,7 +109,8 @@ export const POST = async (request: Request) =>
       // Validate response data for "other" options exceeding character limit
       const otherResponseInvalidQuestionId = validateOtherOptionLengthForMultipleChoice({
         responseData: body.data,
-        surveyQuestions: surveyQuestions.data.questions,
+        // ZEN_TODO: json value
+        surveyQuestions: surveyQuestions.data.questions as unknown as TSurveyQuestion[],
         responseLanguage: body.language ?? undefined,
       });
 

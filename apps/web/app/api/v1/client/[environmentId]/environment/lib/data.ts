@@ -1,7 +1,7 @@
 import "server-only";
 import { validateInputs } from "@/lib/utils/validate";
 import { transformPrismaSurvey } from "@/modules/survey/lib/utils";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { ZId } from "@formbricks/types/common";
@@ -176,7 +176,8 @@ export const getEnvironmentStateData = async (environmentId: string): Promise<En
           darkOverlay: environmentData.project.darkOverlay,
           placement: environmentData.project.placement,
           inAppSurveyBranding: environmentData.project.inAppSurveyBranding,
-          styling: environmentData.project.styling,
+          // ZEN_TODO: json value
+          styling: environmentData.project.styling as any,
         },
       },
       organization: {

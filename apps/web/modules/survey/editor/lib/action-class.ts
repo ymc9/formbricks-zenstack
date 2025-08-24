@@ -1,6 +1,5 @@
-import { ActionClass, Prisma } from "@prisma/client";
+import { ActionClass, Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
 import { TActionClassInput } from "@formbricks/types/action-classes";
 import { DatabaseError } from "@formbricks/types/errors";
 
@@ -28,12 +27,15 @@ export const createActionClass = async (
     return actionClassPrisma;
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === PrismaErrorType.UniqueConstraintViolation
+      error instanceof Prisma.PrismaClientKnownRequestError
+      // ZEN_TODO: error
+      // && error.code === PrismaErrorType.UniqueConstraintViolation
     ) {
-      throw new DatabaseError(
-        `Action with ${error.meta?.target?.[0]} ${actionClass[error.meta?.target?.[0]]} already exists`
-      );
+      // ZEN_TODO: error
+      throw new DatabaseError("message");
+      // throw new DatabaseError(
+      //   `Action with ${error.meta?.target?.[0]} ${actionClass[error.meta?.target?.[0]]} already exists`
+      // );
     }
 
     throw new DatabaseError(`Database error when creating an action for environment ${environmentId}`);

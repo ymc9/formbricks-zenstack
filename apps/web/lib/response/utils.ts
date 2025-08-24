@@ -1,5 +1,5 @@
 import { getLocalizedValue } from "@/lib/i18n/utils";
-import { Prisma } from "@prisma/client";
+import { ResponseWhereInput } from "@formbricks/database/db-types";
 import {
   TResponse,
   TResponseDataValue,
@@ -142,8 +142,8 @@ const createFilterTags = (tags: TResponseFilterCriteria["tags"]) => {
   return filterTags.flat();
 };
 
-export const buildWhereClause = (survey: TSurvey, filterCriteria?: TResponseFilterCriteria) => {
-  const whereClause: Prisma.ResponseWhereInput["AND"] = [];
+export const buildWhereClause = (_survey: TSurvey, filterCriteria?: TResponseFilterCriteria) => {
+  const whereClause: ResponseWhereInput["AND"] = [];
 
   // For finished
   if (filterCriteria?.finished !== undefined) {
@@ -177,25 +177,27 @@ export const buildWhereClause = (survey: TSurvey, filterCriteria?: TResponseFilt
 
   // For Person Attributes
   if (filterCriteria?.contactAttributes) {
-    const contactAttributes: Prisma.ResponseWhereInput[] = [];
+    const contactAttributes: ResponseWhereInput[] = [];
 
-    Object.entries(filterCriteria.contactAttributes).forEach(([key, val]) => {
+    Object.entries(filterCriteria.contactAttributes).forEach(([_key, val]) => {
       switch (val.op) {
         case "equals":
-          contactAttributes.push({
-            contactAttributes: {
-              path: [key],
-              equals: val.value,
-            },
-          });
+          // ZEN_TODO: json filter
+          // contactAttributes.push({
+          //   contactAttributes: {
+          //     path: [key],
+          //     equals: val.value,
+          //   },
+          // });
           break;
         case "notEquals":
-          contactAttributes.push({
-            contactAttributes: {
-              path: [key],
-              not: val.value,
-            },
-          });
+          // ZEN_TODO: json filter
+          // contactAttributes.push({
+          //   contactAttributes: {
+          //     path: [key],
+          //     not: val.value,
+          //   },
+          // });
           break;
       }
     });
@@ -207,88 +209,88 @@ export const buildWhereClause = (survey: TSurvey, filterCriteria?: TResponseFilt
 
   // for meta
   if (filterCriteria?.meta) {
-    const meta: Prisma.ResponseWhereInput[] = [];
+    const meta: ResponseWhereInput[] = [];
 
-    Object.entries(filterCriteria.meta).forEach(([key, val]) => {
-      let updatedKey: string[] = [];
-      if (["browser", "os", "device"].includes(key)) {
-        updatedKey = ["userAgent", key];
-      } else {
-        updatedKey = [key];
-      }
-
-      switch (val.op) {
-        case "equals":
-          meta.push({
-            meta: {
-              path: updatedKey,
-              equals: val.value,
-            },
-          });
-          break;
-        case "notEquals":
-          meta.push({
-            meta: {
-              path: updatedKey,
-              not: val.value,
-            },
-          });
-          break;
-        case "contains":
-          meta.push({
-            meta: {
-              path: updatedKey,
-              string_contains: val.value,
-            },
-          });
-          break;
-        case "doesNotContain":
-          meta.push({
-            NOT: {
-              meta: {
-                path: updatedKey,
-                string_contains: val.value,
-              },
-            },
-          });
-          break;
-        case "startsWith":
-          meta.push({
-            meta: {
-              path: updatedKey,
-              string_starts_with: val.value,
-            },
-          });
-          break;
-        case "doesNotStartWith":
-          meta.push({
-            NOT: {
-              meta: {
-                path: updatedKey,
-                string_starts_with: val.value,
-              },
-            },
-          });
-          break;
-        case "endsWith":
-          meta.push({
-            meta: {
-              path: updatedKey,
-              string_ends_with: val.value,
-            },
-          });
-          break;
-        case "doesNotEndWith":
-          meta.push({
-            NOT: {
-              meta: {
-                path: updatedKey,
-                string_ends_with: val.value,
-              },
-            },
-          });
-          break;
-      }
+    Object.entries(filterCriteria.meta).forEach(([_key, _val]) => {
+      // let updatedKey: string[] = [];
+      // if (["browser", "os", "device"].includes(key)) {
+      //   updatedKey = ["userAgent", key];
+      // } else {
+      //   updatedKey = [key];
+      // }
+      // ZEN_TODO: json filter
+      // switch (val.op) {
+      //   case "equals":
+      //     meta.push({
+      //       meta: {
+      //         path: updatedKey,
+      //         equals: val.value,
+      //       },
+      //     });
+      //     break;
+      //   case "notEquals":
+      //     meta.push({
+      //       meta: {
+      //         path: updatedKey,
+      //         not: val.value,
+      //       },
+      //     });
+      //     break;
+      //   case "contains":
+      //     meta.push({
+      //       meta: {
+      //         path: updatedKey,
+      //         string_contains: val.value,
+      //       },
+      //     });
+      //     break;
+      //   case "doesNotContain":
+      //     meta.push({
+      //       NOT: {
+      //         meta: {
+      //           path: updatedKey,
+      //           string_contains: val.value,
+      //         },
+      //       },
+      //     });
+      //     break;
+      //   case "startsWith":
+      //     meta.push({
+      //       meta: {
+      //         path: updatedKey,
+      //         string_starts_with: val.value,
+      //       },
+      //     });
+      //     break;
+      //   case "doesNotStartWith":
+      //     meta.push({
+      //       NOT: {
+      //         meta: {
+      //           path: updatedKey,
+      //           string_starts_with: val.value,
+      //         },
+      //       },
+      //     });
+      //     break;
+      //   case "endsWith":
+      //     meta.push({
+      //       meta: {
+      //         path: updatedKey,
+      //         string_ends_with: val.value,
+      //       },
+      //     });
+      //     break;
+      //   case "doesNotEndWith":
+      //     meta.push({
+      //       NOT: {
+      //         meta: {
+      //           path: updatedKey,
+      //           string_ends_with: val.value,
+      //         },
+      //       },
+      //     });
+      //     break;
+      // }
     });
 
     whereClause.push({
@@ -298,7 +300,7 @@ export const buildWhereClause = (survey: TSurvey, filterCriteria?: TResponseFilt
 
   // For Language
   if (filterCriteria?.others) {
-    const others: Prisma.ResponseWhereInput[] = [];
+    const others: ResponseWhereInput[] = [];
 
     Object.entries(filterCriteria.others).forEach(([key, val]) => {
       switch (val.op) {
@@ -323,267 +325,269 @@ export const buildWhereClause = (survey: TSurvey, filterCriteria?: TResponseFilt
 
   // For Questions Data
   if (filterCriteria?.data) {
-    const data: Prisma.ResponseWhereInput[] = [];
+    const data: ResponseWhereInput[] = [];
 
-    Object.entries(filterCriteria.data).forEach(([key, val]) => {
-      const question = survey.questions.find((question) => question.id === key);
+    Object.entries(filterCriteria.data).forEach(([_key, _val]) => {
+      // const question = survey.questions.find((question) => question.id === key);
 
-      switch (val.op) {
-        case "submitted":
-          data.push({
-            data: {
-              path: [key],
-              not: Prisma.DbNull,
-            },
-          });
-          break;
-        case "filledOut":
-          data.push({
-            data: {
-              path: [key],
-              not: [],
-            },
-          });
-          break;
-        case "skipped":
-          data.push({
-            OR: [
-              {
-                data: {
-                  path: [key],
-                  equals: Prisma.DbNull,
-                },
-              },
-              {
-                data: {
-                  path: [key],
-                  equals: "",
-                },
-              },
-              // For address question
-              {
-                data: {
-                  path: [key],
-                  equals: [],
-                },
-              },
-            ],
-          });
-          break;
-        case "equals":
-          data.push({
-            data: {
-              path: [key],
-              equals: val.value,
-            },
-          });
-          break;
-        case "notEquals":
-          data.push({
-            OR: [
-              {
-                // for value not equal to val.value
-                data: {
-                  path: [key],
-                  not: val.value,
-                },
-              },
-              {
-                // for not answered
-                data: {
-                  path: [key],
-                  equals: Prisma.DbNull,
-                },
-              },
-            ],
-          });
-          break;
-        case "lessThan":
-          data.push({
-            data: {
-              path: [key],
-              lt: val.value,
-            },
-          });
-          break;
-        case "lessEqual":
-          data.push({
-            data: {
-              path: [key],
-              lte: val.value,
-            },
-          });
-          break;
-        case "greaterThan":
-          data.push({
-            data: {
-              path: [key],
-              gt: val.value,
-            },
-          });
-          break;
-        case "greaterEqual":
-          data.push({
-            data: {
-              path: [key],
-              gte: val.value,
-            },
-          });
-          break;
-        case "includesAll":
-          data.push({
-            data: {
-              path: [key],
-              array_contains: val.value,
-            },
-          });
-          break;
-        case "includesOne":
-          // * If the question includes an 'other' choice and the user has selected it:
-          // *   - `predefinedLabels`: Collects labels from the question's choices that aren't selected by the user.
-          // *   - `subsets`: Generates all possible non-empty permutations of subsets of these predefined labels.
-          // *
-          // * Depending on the question type (multiple or single choice), the filter is constructed:
-          // *   - For "multipleChoiceMulti": Filters out any combinations of choices that match the subsets of predefined labels.
-          // *   - For "multipleChoiceSingle": Filters out any single predefined labels that match the user's selection.
-          const values: string[] = val.value.map((v) => v.toString());
-          const otherChoice =
-            question && (question.type === "multipleChoiceMulti" || question.type === "multipleChoiceSingle")
-              ? question.choices.find((choice) => choice.id === "other")
-              : null;
+      // ZEN_TODO: json filter
+      //   switch (val.op) {
+      //     case "submitted":
+      //       data.push({
+      //         data: {
+      //           path: [key],
+      //           not: Prisma.DbNull,
+      //         },
+      //       });
+      //       break;
+      //     case "filledOut":
+      //       data.push({
+      //         data: {
+      //           path: [key],
+      //           not: [],
+      //         },
+      //       });
+      //       break;
+      //     case "skipped":
+      //       data.push({
+      //         OR: [
+      //           {
+      //             data: {
+      //               path: [key],
+      //               equals: Prisma.DbNull,
+      //             },
+      //           },
+      //           {
+      //             data: {
+      //               path: [key],
+      //               equals: "",
+      //             },
+      //           },
+      //           // For address question
+      //           {
+      //             data: {
+      //               path: [key],
+      //               equals: [],
+      //             },
+      //           },
+      //         ],
+      //       });
+      //       break;
+      //     case "equals":
+      //       data.push({
+      //         data: {
+      //           path: [key],
+      //           equals: val.value,
+      //         },
+      //       });
+      //       break;
+      //     case "notEquals":
+      //       data.push({
+      //         OR: [
+      //           {
+      //             // for value not equal to val.value
+      //             data: {
+      //               path: [key],
+      //               not: val.value,
+      //             },
+      //           },
+      //           {
+      //             // for not answered
+      //             data: {
+      //               path: [key],
+      //               equals: Prisma.DbNull,
+      //             },
+      //           },
+      //         ],
+      //       });
+      //       break;
+      //     case "lessThan":
+      //       data.push({
+      //         data: {
+      //           path: [key],
+      //           lt: val.value,
+      //         },
+      //       });
+      //       break;
+      //     case "lessEqual":
+      //       data.push({
+      //         data: {
+      //           path: [key],
+      //           lte: val.value,
+      //         },
+      //       });
+      //       break;
+      //     case "greaterThan":
+      //       data.push({
+      //         data: {
+      //           path: [key],
+      //           gt: val.value,
+      //         },
+      //       });
+      //       break;
+      //     case "greaterEqual":
+      //       data.push({
+      //         data: {
+      //           path: [key],
+      //           gte: val.value,
+      //         },
+      //       });
+      //       break;
+      //     case "includesAll":
+      //       data.push({
+      //         data: {
+      //           path: [key],
+      //           array_contains: val.value,
+      //         },
+      //       });
+      //       break;
+      //     case "includesOne":
+      //       // * If the question includes an 'other' choice and the user has selected it:
+      //       // *   - `predefinedLabels`: Collects labels from the question's choices that aren't selected by the user.
+      //       // *   - `subsets`: Generates all possible non-empty permutations of subsets of these predefined labels.
+      //       // *
+      //       // * Depending on the question type (multiple or single choice), the filter is constructed:
+      //       // *   - For "multipleChoiceMulti": Filters out any combinations of choices that match the subsets of predefined labels.
+      //       // *   - For "multipleChoiceSingle": Filters out any single predefined labels that match the user's selection.
+      //       const values: string[] = val.value.map((v) => v.toString());
+      //       const otherChoice =
+      //         question && (question.type === "multipleChoiceMulti" || question.type === "multipleChoiceSingle")
+      //           ? question.choices.find((choice) => choice.id === "other")
+      //           : null;
 
-          if (
-            question &&
-            (question.type === "multipleChoiceMulti" || question.type === "multipleChoiceSingle") &&
-            question.choices.map((choice) => choice.id).includes("other") &&
-            otherChoice &&
-            values.includes(otherChoice.label.default)
-          ) {
-            const predefinedLabels: string[] = [];
+      //       if (
+      //         question &&
+      //         (question.type === "multipleChoiceMulti" || question.type === "multipleChoiceSingle") &&
+      //         question.choices.map((choice) => choice.id).includes("other") &&
+      //         otherChoice &&
+      //         values.includes(otherChoice.label.default)
+      //       ) {
+      //         const predefinedLabels: string[] = [];
 
-            question.choices.forEach((choice) => {
-              Object.values(choice.label).forEach((label) => {
-                if (!values.includes(label)) {
-                  predefinedLabels.push(label);
-                }
-              });
-            });
+      //         question.choices.forEach((choice) => {
+      //           Object.values(choice.label).forEach((label) => {
+      //             if (!values.includes(label)) {
+      //               predefinedLabels.push(label);
+      //             }
+      //           });
+      //         });
 
-            const subsets = generateAllPermutationsOfSubsets(predefinedLabels);
-            if (question.type === "multipleChoiceMulti") {
-              const subsetConditions = subsets.map((subset) => ({
-                data: { path: [key], equals: subset },
-              }));
-              data.push({
-                NOT: {
-                  OR: subsetConditions,
-                },
-              });
-            } else {
-              data.push(
-                // for MultipleChoiceSingle
-                {
-                  AND: predefinedLabels.map((label) => ({
-                    NOT: {
-                      data: {
-                        path: [key],
-                        equals: label,
-                      },
-                    },
-                  })),
-                }
-              );
-            }
-          } else {
-            data.push({
-              OR: val.value.map((value: string | number) => ({
-                OR: [
-                  // for MultipleChoiceMulti
-                  {
-                    data: {
-                      path: [key],
-                      array_contains: [value],
-                    },
-                  },
-                  // for MultipleChoiceSingle
-                  {
-                    data: {
-                      path: [key],
-                      equals: value,
-                    },
-                  },
-                ],
-              })),
-            });
-          }
+      //         const subsets = generateAllPermutationsOfSubsets(predefinedLabels);
+      //         if (question.type === "multipleChoiceMulti") {
+      //           const subsetConditions = subsets.map((subset) => ({
+      //             data: { path: [key], equals: subset },
+      //           }));
+      //           data.push({
+      //             NOT: {
+      //               OR: subsetConditions,
+      //             },
+      //           });
+      //         } else {
+      //           data.push(
+      //             // for MultipleChoiceSingle
+      //             {
+      //               AND: predefinedLabels.map((label) => ({
+      //                 NOT: {
+      //                   data: {
+      //                     path: [key],
+      //                     equals: label,
+      //                   },
+      //                 },
+      //               })),
+      //             }
+      //           );
+      //         }
+      //       } else {
+      //         data.push({
+      //           OR: val.value.map((value: string | number) => ({
+      //             OR: [
+      //               // for MultipleChoiceMulti
+      //               {
+      //                 data: {
+      //                   path: [key],
+      //                   array_contains: [value],
+      //                 },
+      //               },
+      //               // for MultipleChoiceSingle
+      //               {
+      //                 data: {
+      //                   path: [key],
+      //                   equals: value,
+      //                 },
+      //               },
+      //             ],
+      //           })),
+      //         });
+      //       }
 
-          break;
-        case "uploaded":
-          data.push({
-            data: {
-              path: [key],
-              not: "skipped",
-            },
-          });
-          break;
-        case "notUploaded":
-          data.push({
-            OR: [
-              {
-                // for skipped
-                data: {
-                  path: [key],
-                  equals: "skipped",
-                },
-              },
-              {
-                // for not answered
-                data: {
-                  path: [key],
-                  equals: Prisma.DbNull,
-                },
-              },
-            ],
-          });
-          break;
-        case "clicked":
-          data.push({
-            data: {
-              path: [key],
-              equals: "clicked",
-            },
-          });
-          break;
-        case "accepted":
-          data.push({
-            data: {
-              path: [key],
-              equals: "accepted",
-            },
-          });
-          break;
-        case "booked":
-          data.push({
-            data: {
-              path: [key],
-              equals: "booked",
-            },
-          });
-          break;
-        case "matrix":
-          const rowLabel = Object.keys(val.value)[0];
-          data.push({
-            data: {
-              path: [key, rowLabel],
-              equals: val.value[rowLabel],
-            },
-          });
-          break;
-      }
-    });
+      //       break;
+      //     case "uploaded":
+      //       data.push({
+      //         data: {
+      //           path: [key],
+      //           not: "skipped",
+      //         },
+      //       });
+      //       break;
+      //     case "notUploaded":
+      //       data.push({
+      //         OR: [
+      //           {
+      //             // for skipped
+      //             data: {
+      //               path: [key],
+      //               equals: "skipped",
+      //             },
+      //           },
+      //           {
+      //             // for not answered
+      //             data: {
+      //               path: [key],
+      //               equals: Prisma.DbNull,
+      //             },
+      //           },
+      //         ],
+      //       });
+      //       break;
+      //     case "clicked":
+      //       data.push({
+      //         data: {
+      //           path: [key],
+      //           equals: "clicked",
+      //         },
+      //       });
+      //       break;
+      //     case "accepted":
+      //       data.push({
+      //         data: {
+      //           path: [key],
+      //           equals: "accepted",
+      //         },
+      //       });
+      //       break;
+      //     case "booked":
+      //       data.push({
+      //         data: {
+      //           path: [key],
+      //           equals: "booked",
+      //         },
+      //       });
+      //       break;
+      //     case "matrix":
+      //       const rowLabel = Object.keys(val.value)[0];
+      //       data.push({
+      //         data: {
+      //           path: [key, rowLabel],
+      //           equals: val.value[rowLabel],
+      //         },
+      //       });
+      //       break;
+      //   }
+      // }
 
-    whereClause.push({
-      AND: data,
+      whereClause.push({
+        AND: data,
+      });
     });
   }
 

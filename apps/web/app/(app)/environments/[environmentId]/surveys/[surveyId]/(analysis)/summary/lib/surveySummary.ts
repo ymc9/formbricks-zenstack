@@ -6,10 +6,10 @@ import { buildWhereClause } from "@/lib/response/utils";
 import { getSurvey } from "@/lib/survey/service";
 import { evaluateLogic, performActions } from "@/lib/surveyLogic/utils";
 import { validateInputs } from "@/lib/utils/validate";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
 import { z } from "zod";
-import { prisma } from "@formbricks/database";
+import { Prisma } from "@formbricks/database";
+import { ResponseWhereInput, prisma } from "@formbricks/database";
 import { ZId, ZOptionalNumber } from "@formbricks/types/common";
 import { DatabaseError, ResourceNotFoundError } from "@formbricks/types/errors";
 import {
@@ -976,7 +976,7 @@ export const getResponsesForSummary = reactCache(
     const survey = await getSurvey(surveyId);
     if (!survey) return [];
     try {
-      const whereClause: Prisma.ResponseWhereInput = {
+      const whereClause: ResponseWhereInput = {
         surveyId,
         ...buildWhereClause(survey, filterCriteria),
       };
@@ -1019,7 +1019,7 @@ export const getResponsesForSummary = reactCache(
         skip: offset,
       });
 
-      const transformedResponses: TSurveySummaryResponse[] = await Promise.all(
+      const transformedResponses: TSurveySummaryResponse[] = (await Promise.all(
         responses.map((responsePrisma) => {
           return {
             ...responsePrisma,
@@ -1033,7 +1033,7 @@ export const getResponsesForSummary = reactCache(
               : null,
           };
         })
-      );
+      )) as TSurveySummaryResponse[];
 
       return transformedResponses;
     } catch (error) {

@@ -1,9 +1,9 @@
 import { buildCommonFilterQuery, pickCommonFilter } from "@/modules/api/v2/management/lib/utils";
 import { TGetUsersFilter } from "@/modules/api/v2/organizations/[organizationId]/users/types/users";
-import { Prisma } from "@prisma/client";
+import { UserFindManyArgs } from "@formbricks/database";
 
 export const getUsersQuery = (organizationId: string, params?: TGetUsersFilter) => {
-  let query: Prisma.UserFindManyArgs = {
+  let query: UserFindManyArgs = {
     where: {
       memberships: {
         some: {
@@ -35,7 +35,7 @@ export const getUsersQuery = (organizationId: string, params?: TGetUsersFilter) 
   const baseFilter = pickCommonFilter(params);
 
   if (baseFilter) {
-    query = buildCommonFilterQuery<Prisma.UserFindManyArgs>(query, baseFilter);
+    query = buildCommonFilterQuery<UserFindManyArgs>(query, baseFilter);
   }
 
   return query;

@@ -2,9 +2,8 @@ import "server-only";
 import { createCacheKey } from "@/modules/cache/lib/cacheKeys";
 import { withCache } from "@/modules/cache/lib/withCache";
 import { transformPrismaSurvey } from "@/modules/survey/lib/utils";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
-import { prisma } from "@formbricks/database";
+import { Prisma, prisma } from "@formbricks/database";
 import { DatabaseError, ResourceNotFoundError } from "@formbricks/types/errors";
 import { TSurvey } from "@formbricks/types/surveys/types";
 
@@ -171,15 +170,16 @@ export const getResponseBySingleUseId = reactCache((surveyId: string, singleUseI
  * Check if email verification response exists
  * NO CACHING - response data changes frequently and needs to be fresh
  */
-export const isSurveyResponsePresent = reactCache((surveyId: string, email: string) => async () => {
+export const isSurveyResponsePresent = reactCache((surveyId: string, _email: string) => async () => {
   try {
     const response = await prisma.response.findFirst({
       where: {
         surveyId,
-        data: {
-          path: ["verifiedEmail"],
-          equals: email,
-        },
+        // ZEN_TODO: json filter
+        // data: {
+        //   path: ["verifiedEmail"],
+        //   equals: email,
+        // },
       },
       select: { id: true },
     });

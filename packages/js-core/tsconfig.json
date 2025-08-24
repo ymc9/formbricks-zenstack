@@ -3,6 +3,7 @@
     "allowImportingTsExtensions": true,
     "baseUrl": ".",
     "isolatedModules": true,
+    "moduleResolution": "bundler",
     "noEmit": true,
     "paths": {
       "@/*": ["./src/*"]

@@ -6,12 +6,12 @@ import {
   PROJECT_FEATURE_KEYS,
 } from "@/lib/constants";
 import { TEnterpriseLicenseFeatures } from "@/modules/ee/license-check/types/enterprise-license";
-import { Organization } from "@prisma/client";
+import { TOrganizationBillingPlan, TOrganizationBillingPlanLimits } from "@formbricks/types/organizations";
 import { getEnterpriseLicense, getLicenseFeatures } from "./license";
 
 // Helper function for feature permissions (e.g., removeBranding, whitelabel)
 const getFeaturePermission = async (
-  billingPlan: Organization["billing"]["plan"],
+  billingPlan: TOrganizationBillingPlan,
   featureKey: keyof Pick<TEnterpriseLicenseFeatures, "removeBranding" | "whitelabel">
 ): Promise<boolean> => {
   const license = await getEnterpriseLicense();
@@ -24,19 +24,17 @@ const getFeaturePermission = async (
 };
 
 export const getRemoveBrandingPermission = async (
-  billingPlan: Organization["billing"]["plan"]
+  billingPlan: TOrganizationBillingPlan
 ): Promise<boolean> => {
   return getFeaturePermission(billingPlan, "removeBranding");
 };
 
-export const getWhiteLabelPermission = async (
-  billingPlan: Organization["billing"]["plan"]
-): Promise<boolean> => {
+export const getWhiteLabelPermission = async (billingPlan: TOrganizationBillingPlan): Promise<boolean> => {
   return getFeaturePermission(billingPlan, "whitelabel");
 };
 
 export const getBiggerUploadFileSizePermission = async (
-  billingPlan: Organization["billing"]["plan"]
+  billingPlan: TOrganizationBillingPlan
 ): Promise<boolean> => {
   const license = await getEnterpriseLicense();
 
@@ -92,9 +90,7 @@ export const getIsSamlSsoEnabled = async (): Promise<boolean> => {
   return licenseFeatures.sso && licenseFeatures.saml;
 };
 
-export const getIsSpamProtectionEnabled = async (
-  billingPlan: Organization["billing"]["plan"]
-): Promise<boolean> => {
+export const getIsSpamProtectionEnabled = async (billingPlan: TOrganizationBillingPlan): Promise<boolean> => {
   if (!IS_RECAPTCHA_CONFIGURED) return false;
 
   const license = await getEnterpriseLicense();
@@ -110,7 +106,7 @@ export const getIsSpamProtectionEnabled = async (
   return license.active && !!license.features?.spamProtection;
 };
 
-const featureFlagFallback = async (billingPlan: Organization["billing"]["plan"]): Promise<boolean> => {
+const featureFlagFallback = async (billingPlan: TOrganizationBillingPlan): Promise<boolean> => {
   const license = await getEnterpriseLicense();
   if (IS_FORMBRICKS_CLOUD)
     return (
@@ -121,9 +117,7 @@ const featureFlagFallback = async (billingPlan: Organization["billing"]["plan"])
   return false;
 };
 
-export const getMultiLanguagePermission = async (
-  billingPlan: Organization["billing"]["plan"]
-): Promise<boolean> => {
+export const getMultiLanguagePermission = async (billingPlan: TOrganizationBillingPlan): Promise<boolean> => {
   const isEnabled = await getSpecificFeatureFlag("multiLanguageSurveys");
   // If the feature is enabled in the license, return true
   if (isEnabled) return true;
@@ -132,9 +126,7 @@ export const getMultiLanguagePermission = async (
   return featureFlagFallback(billingPlan);
 };
 
-export const getAccessControlPermission = async (
-  billingPlan: Organization["billing"]["plan"]
-): Promise<boolean> => {
+export const getAccessControlPermission = async (billingPlan: TOrganizationBillingPlan): Promise<boolean> => {
   const isEnabled = await getSpecificFeatureFlag("accessControl");
   // If the feature is enabled in the license, return true
   if (isEnabled) return true;
@@ -144,7 +136,7 @@ export const getAccessControlPermission = async (
 };
 
 export const getOrganizationProjectsLimit = async (
-  limits: Organization["billing"]["limits"]
+  limits: TOrganizationBillingPlanLimits
 ): Promise<number> => {
   const license = await getEnterpriseLicense();
 

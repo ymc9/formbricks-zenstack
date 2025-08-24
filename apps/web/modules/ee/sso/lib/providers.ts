@@ -13,10 +13,10 @@ import {
   OIDC_SIGNING_ALGORITHM,
   WEBAPP_URL,
 } from "@/lib/constants";
-import type { IdentityProvider } from "@prisma/client";
 import AzureAD from "next-auth/providers/azure-ad";
 import GitHubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
+import type { IdentityProvider } from "@formbricks/database";
 
 export const getSSOProviders = () => [
   GitHubProvider({

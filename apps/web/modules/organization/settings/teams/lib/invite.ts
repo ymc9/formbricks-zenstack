@@ -1,9 +1,9 @@
 import { ITEMS_PER_PAGE } from "@/lib/constants";
 import { getMembershipByUserIdOrganizationId } from "@/lib/membership/service";
 import { validateInputs } from "@/lib/utils/validate";
-import { Invite, Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
 import { z } from "zod";
+import { Invite, Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import {
   DatabaseError,

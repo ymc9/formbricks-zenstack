@@ -1,6 +1,13 @@
 import { TGetFilter } from "@/modules/api/v2/types/api-filter";
-import { Prisma } from "@prisma/client";
 import { createHash } from "crypto";
+import {
+  ContactAttributeKeyFindManyArgs,
+  ProjectTeamFindManyArgs,
+  ResponseFindManyArgs,
+  TeamFindManyArgs,
+  UserFindManyArgs,
+  WebhookFindManyArgs,
+} from "@formbricks/database";
 
 export const hashApiKey = (key: string): string => createHash("sha256").update(key).digest("hex");
 
@@ -10,12 +17,12 @@ export function pickCommonFilter<T extends TGetFilter>(params: T) {
 }
 
 type HasFindMany =
-  | Prisma.WebhookFindManyArgs
-  | Prisma.ResponseFindManyArgs
-  | Prisma.TeamFindManyArgs
-  | Prisma.ProjectTeamFindManyArgs
-  | Prisma.UserFindManyArgs
-  | Prisma.ContactAttributeKeyFindManyArgs;
+  | WebhookFindManyArgs
+  | ResponseFindManyArgs
+  | TeamFindManyArgs
+  | ProjectTeamFindManyArgs
+  | UserFindManyArgs
+  | ContactAttributeKeyFindManyArgs;
 
 export function buildCommonFilterQuery<T extends HasFindMany>(query: T, params: TGetFilter): T {
   const { limit, skip, sortBy, order, startDate, endDate } = params || {};
@@ -30,7 +37,7 @@ export function buildCommonFilterQuery<T extends HasFindMany>(query: T, params: 
       where: {
         ...filteredQuery.where,
         createdAt: {
-          ...((filteredQuery.where?.createdAt as Prisma.DateTimeFilter) ?? {}),
+          ...((filteredQuery.where?.createdAt as any) ?? {}),
           gte: startDate,
         },
       },
@@ -43,7 +50,7 @@ export function buildCommonFilterQuery<T extends HasFindMany>(query: T, params: 
       where: {
         ...filteredQuery.where,
         createdAt: {
-          ...((filteredQuery.where?.createdAt as Prisma.DateTimeFilter) ?? {}),
+          ...((filteredQuery.where?.createdAt as any) ?? {}),
           lte: endDate,
         },
       },

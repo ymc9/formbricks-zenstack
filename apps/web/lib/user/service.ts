@@ -1,11 +1,10 @@
 import "server-only";
 import { deleteOrganization, getOrganizationsWhereUserIsSingleOwner } from "@/lib/organization/service";
 import { deleteBrevoCustomerByEmail } from "@/modules/auth/lib/brevo";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
 import { z } from "zod";
+import { Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
 import { ZId } from "@formbricks/types/common";
 import { DatabaseError, ResourceNotFoundError } from "@formbricks/types/errors";
 import { TUser, TUserLocale, TUserUpdateInput, ZUserUpdateInput } from "@formbricks/types/user";
@@ -26,7 +25,7 @@ const responseSelection = {
   locale: true,
   lastLoginAt: true,
   isActive: true,
-};
+} as const;
 
 // function to retrive basic information about a user's user
 export const getUser = reactCache(async (id: string): Promise<TUser | null> => {
@@ -43,7 +42,8 @@ export const getUser = reactCache(async (id: string): Promise<TUser | null> => {
     if (!user) {
       return null;
     }
-    return user;
+    // ZEN_TODO: json value
+    return user as TUser;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);
@@ -64,7 +64,8 @@ export const getUserByEmail = reactCache(async (email: string): Promise<TUser | 
       select: responseSelection,
     });
 
-    return user;
+    // ZEN_TODO: json value
+    return user as TUser | null;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);
@@ -87,11 +88,13 @@ export const updateUser = async (personId: string, data: TUserUpdateInput): Prom
       select: responseSelection,
     });
 
-    return updatedUser;
+    // ZEN_TODO: json value
+    return updatedUser as TUser;
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === PrismaErrorType.RecordDoesNotExist
+      error instanceof Prisma.PrismaClientKnownRequestError
+      // ZEN_TODO: error
+      // && error.code === PrismaErrorType.RecordDoesNotExist
     ) {
       throw new ResourceNotFoundError("User", personId);
     }
@@ -109,7 +112,8 @@ const deleteUserById = async (id: string): Promise<TUser> => {
       },
       select: responseSelection,
     });
-    return user;
+    // ZEN_TODO: json value
+    return user as TUser;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);
@@ -158,7 +162,8 @@ export const getUsersWithOrganization = async (organizationId: string): Promise<
       select: responseSelection,
     });
 
-    return users;
+    // ZEN_TODO: json value
+    return users as TUser[];
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);
@@ -182,7 +187,8 @@ export const getUserLocale = reactCache(async (id: string): Promise<TUserLocale 
     if (!user) {
       return undefined;
     }
-    return user.locale;
+    // ZEN_TODO: json value
+    return user.locale as TUserLocale;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);

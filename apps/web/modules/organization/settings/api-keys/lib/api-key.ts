@@ -6,9 +6,9 @@ import {
   TApiKeyWithEnvironmentPermission,
   ZApiKeyCreateInput,
 } from "@/modules/organization/settings/api-keys/types/api-keys";
-import { ApiKey, ApiKeyPermission, Prisma } from "@prisma/client";
 import { createHash, randomBytes } from "crypto";
 import { cache as reactCache } from "react";
+import { ApiKey, ApiKeyPermission, Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { TOrganizationAccess } from "@formbricks/types/api-key";
 import { ZId } from "@formbricks/types/common";

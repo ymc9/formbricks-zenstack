@@ -1,9 +1,9 @@
 import { buildCommonFilterQuery, pickCommonFilter } from "@/modules/api/v2/management/lib/utils";
 import { TGetWebhooksFilter } from "@/modules/api/v2/management/webhooks/types/webhooks";
-import { Prisma } from "@prisma/client";
+import { WebhookFindManyArgs } from "@formbricks/database";
 
 export const getWebhooksQuery = (environmentIds: string[], params?: TGetWebhooksFilter) => {
-  let query: Prisma.WebhookFindManyArgs = {
+  let query: WebhookFindManyArgs = {
     where: {
       environmentId: { in: environmentIds },
     },
@@ -28,7 +28,7 @@ export const getWebhooksQuery = (environmentIds: string[], params?: TGetWebhooks
   const baseFilter = pickCommonFilter(params);
 
   if (baseFilter) {
-    query = buildCommonFilterQuery<Prisma.WebhookFindManyArgs>(query, baseFilter);
+    query = buildCommonFilterQuery<WebhookFindManyArgs>(query, baseFilter);
   }
 
   return query;

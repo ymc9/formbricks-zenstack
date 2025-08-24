@@ -26,7 +26,6 @@ const nextConfig = {
     "/api/auth/**/*": ["../../node_modules/jose/**/*"],
   },
   experimental: {},
-  transpilePackages: ["@formbricks/database"],
   images: {
     remotePatterns: [
       {
@@ -452,8 +451,8 @@ const sentryOptions = {
 };
 
 const exportConfig =
-  (process.env.SENTRY_DSN && process.env.NODE_ENV === "production")
-    ? withSentryConfig(nextConfig, sentryOptions) :
-    nextConfig;
+  process.env.SENTRY_DSN && process.env.NODE_ENV === "production"
+    ? withSentryConfig(nextConfig, sentryOptions)
+    : nextConfig;
 
 export default exportConfig;

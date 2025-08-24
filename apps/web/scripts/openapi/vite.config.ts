@@ -11,7 +11,7 @@ export default defineConfig({
       formats: ["cjs"],
     },
     rollupOptions: {
-      external: ["@prisma/client", "yaml", "zod", "zod-openapi"],
+      external: ["pg", "yaml", "zod", "zod-openapi"],
       output: {
         exports: "named",
       },

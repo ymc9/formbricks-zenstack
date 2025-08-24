@@ -3,11 +3,10 @@ import { getSurveyQuestions } from "@/modules/api/v2/management/responses/[respo
 import { findAndDeleteUploadedFilesInResponse } from "@/modules/api/v2/management/responses/[responseId]/lib/utils";
 import { ZResponseUpdateSchema } from "@/modules/api/v2/management/responses/[responseId]/types/responses";
 import { ApiErrorResponseV2 } from "@/modules/api/v2/types/api-error";
-import { Prisma, Response } from "@prisma/client";
 import { cache as reactCache } from "react";
 import { z } from "zod";
+import { Prisma, Response } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
 import { Result, err, ok } from "@formbricks/types/error-handlers";
 
 export const getResponse = reactCache(async (responseId: string) => {
@@ -57,8 +56,10 @@ export const deleteResponse = async (responseId: string): Promise<Result<Respons
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (
-        error.code === PrismaErrorType.RecordDoesNotExist ||
-        error.code === PrismaErrorType.RelatedRecordDoesNotExist
+        true
+        // ZEN_TODO: error
+        // error.code === PrismaErrorType.RecordDoesNotExist ||
+        // error.code === PrismaErrorType.RelatedRecordDoesNotExist
       ) {
         return err({
           type: "not_found",
@@ -90,8 +91,10 @@ export const updateResponse = async (
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (
-        error.code === PrismaErrorType.RecordDoesNotExist ||
-        error.code === PrismaErrorType.RelatedRecordDoesNotExist
+        // ZEN_TODO: error
+        true
+        // error.code === PrismaErrorType.RecordDoesNotExist ||
+        // error.code === PrismaErrorType.RelatedRecordDoesNotExist
       ) {
         return err({
           type: "not_found",

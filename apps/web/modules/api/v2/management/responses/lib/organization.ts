@@ -2,6 +2,7 @@ import { getBillingPeriodStartDate } from "@/lib/utils/billing";
 import { cache as reactCache } from "react";
 import { prisma } from "@formbricks/database";
 import { err, ok } from "@formbricks/types/error-handlers";
+import { TOrganizationBilling } from "@formbricks/types/organizations";
 
 export const getOrganizationIdFromEnvironmentId = reactCache(async (environmentId: string) => {
   try {
@@ -104,7 +105,8 @@ export const getMonthlyOrganizationResponseCount = reactCache(async (organizatio
     }
 
     // Determine the start date based on the plan type
-    const startDate = getBillingPeriodStartDate(billing.data);
+    // ZEN_TODO: json value
+    const startDate = getBillingPeriodStartDate(billing.data as unknown as TOrganizationBilling);
 
     // Get all environment IDs for the organization
     const environmentIdsResult = await getAllEnvironmentsFromOrganizationId(organizationId);

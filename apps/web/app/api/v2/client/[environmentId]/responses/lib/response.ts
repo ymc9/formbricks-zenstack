@@ -10,7 +10,7 @@ import { sendPlanLimitsReachedEventToPosthogWeekly } from "@/lib/posthogServer";
 import { calculateTtcTotal } from "@/lib/response/utils";
 import { captureTelemetry } from "@/lib/telemetry";
 import { validateInputs } from "@/lib/utils/validate";
-import { Prisma } from "@prisma/client";
+import { JsonObject, Prisma, ResponseCreateArgs } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { TContactAttributes } from "@formbricks/types/contact-attribute";
@@ -54,7 +54,7 @@ export const createResponse = async (responseInput: TResponseInputV2): Promise<T
 
     const ttc = initialTtc ? (finished ? calculateTtcTotal(initialTtc) : initialTtc) : {};
 
-    const prismaData: Prisma.ResponseCreateInput = {
+    const prismaData: ResponseCreateArgs["data"] = {
       survey: {
         connect: {
           id: surveyId,
@@ -73,7 +73,7 @@ export const createResponse = async (responseInput: TResponseInputV2): Promise<T
         },
         contactAttributes: contact.attributes,
       }),
-      ...(meta && ({ meta } as Prisma.JsonObject)),
+      ...(meta && ({ meta } as JsonObject)),
       singleUseId,
       ...(variables && { variables }),
       ttc: ttc,
@@ -87,7 +87,8 @@ export const createResponse = async (responseInput: TResponseInputV2): Promise<T
     });
 
     const response: TResponse = {
-      ...responsePrisma,
+      // ZEN_TODO: json value
+      ...(responsePrisma as any),
       contact: contact
         ? {
             id: contact.id,

@@ -1,5 +1,5 @@
 import "server-only";
-import { Prisma } from "@prisma/client";
+import { SurveyFindManyArgs, SurveyWhereInput } from "@formbricks/database";
 import { TJsEnvironmentStateSurvey } from "@formbricks/types/js";
 import { TSegment } from "@formbricks/types/segment";
 import { TSurvey, TSurveyFilterCriteria } from "@formbricks/types/surveys/types";
@@ -26,7 +26,7 @@ export const transformPrismaSurvey = <T extends TSurvey | TJsEnvironmentStateSur
 };
 
 export const buildWhereClause = (filterCriteria?: TSurveyFilterCriteria) => {
-  const whereClause: Prisma.SurveyWhereInput["AND"] = [];
+  const whereClause: SurveyWhereInput["AND"] = [];
 
   // for name
   if (filterCriteria?.name) {
@@ -71,14 +71,16 @@ export const buildWhereClause = (filterCriteria?: TSurveyFilterCriteria) => {
 
 export const buildOrderByClause = (
   sortBy?: TSurveyFilterCriteria["sortBy"]
-): Prisma.SurveyOrderByWithRelationInput[] | undefined => {
-  const orderMapping: { [key: string]: Prisma.SurveyOrderByWithRelationInput } = {
+): SurveyFindManyArgs["orderBy"] | undefined => {
+  const orderMapping: { [key: string]: SurveyFindManyArgs["orderBy"] } = {
     name: { name: "asc" },
     createdAt: { createdAt: "desc" },
     updatedAt: { updatedAt: "desc" },
   };
 
-  return sortBy ? [orderMapping[sortBy] || { updatedAt: "desc" }] : undefined;
+  return sortBy
+    ? ([orderMapping[sortBy] || { updatedAt: "desc" }] as SurveyFindManyArgs["orderBy"])
+    : undefined;
 };
 
 export const anySurveyHasFilters = (surveys: TSurvey[]): boolean => {

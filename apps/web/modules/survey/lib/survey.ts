@@ -1,7 +1,6 @@
 import { transformPrismaSurvey } from "@/modules/survey/lib/utils";
-import { Organization, Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
-import { prisma } from "@formbricks/database";
+import { Organization, Prisma, SurveySelect, prisma } from "@formbricks/database";
 import { DatabaseError, ResourceNotFoundError } from "@formbricks/types/errors";
 import { TSurvey } from "@formbricks/types/surveys/types";
 
@@ -83,7 +82,7 @@ export const selectSurvey = {
     },
   },
   followUps: true,
-} satisfies Prisma.SurveySelect;
+} satisfies SurveySelect;
 
 export const getOrganizationBilling = reactCache(
   async (organizationId: string): Promise<Organization["billing"] | null> => {

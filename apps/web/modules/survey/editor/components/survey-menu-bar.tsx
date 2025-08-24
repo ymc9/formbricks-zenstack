@@ -324,6 +324,7 @@ export const SurveyMenuBar = ({
           defaultValue={localSurvey.name}
           onChange={(e) => {
             const updatedSurvey = { ...localSurvey, name: e.target.value };
+            console.log("Updating local survey:", localSurvey, updatedSurvey);
             setLocalSurvey(updatedSurvey);
           }}
           className="h-8 w-72 border-white py-0 hover:border-slate-200"

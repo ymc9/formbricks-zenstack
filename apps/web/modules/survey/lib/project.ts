@@ -1,7 +1,6 @@
 import "server-only";
-import { Prisma, Project } from "@prisma/client";
 import { cache as reactCache } from "react";
-import { prisma } from "@formbricks/database";
+import { Prisma, Project, ProjectGetPayload, prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { DatabaseError } from "@formbricks/types/errors";
 
@@ -11,7 +10,7 @@ type ProjectWithTeam = Project & {
 
 export const getProjectWithTeamIdsByEnvironmentId = reactCache(
   async (environmentId: string): Promise<ProjectWithTeam | null> => {
-    let projectPrisma: Prisma.ProjectGetPayload<{
+    let projectPrisma: ProjectGetPayload<{
       include: { projectTeams: { select: { teamId: true } } };
     }> | null = null;
 

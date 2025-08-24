@@ -92,7 +92,8 @@ export const checkSurveyValidity = async (
       return responses.notFoundResponse("Organization", null);
     }
 
-    const isSpamProtectionEnabled = await getIsSpamProtectionEnabled(billing.plan);
+    // ZEN_TODO: json value
+    const isSpamProtectionEnabled = await getIsSpamProtectionEnabled((billing as any).plan);
 
     if (!isSpamProtectionEnabled) {
       logger.error("Spam protection is not enabled for this organization");

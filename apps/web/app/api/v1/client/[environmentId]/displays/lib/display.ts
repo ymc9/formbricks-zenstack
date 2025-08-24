@@ -1,5 +1,5 @@
 import { validateInputs } from "@/lib/utils/validate";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { TDisplayCreateInput, ZDisplayCreateInput } from "@formbricks/types/displays";
 import { DatabaseError, ResourceNotFoundError } from "@formbricks/types/errors";

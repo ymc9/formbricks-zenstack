@@ -39,6 +39,7 @@ export default defineConfig(async (): Promise<UserConfig> => {
       rollupOptions: {
         input: {
           index: resolve(__dirname, "src/index.ts"),
+          "db-types": resolve(__dirname, "src/db-types.ts"),
           "scripts/apply-migrations": resolve(__dirname, "src/scripts/apply-migrations.ts"),
           "scripts/create-saml-database": resolve(__dirname, "src/scripts/create-saml-database.ts"),
           "scripts/migration-runner": resolve(__dirname, "src/scripts/migration-runner.ts"),

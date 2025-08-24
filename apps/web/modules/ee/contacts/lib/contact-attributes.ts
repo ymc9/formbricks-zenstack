@@ -1,7 +1,6 @@
 import { validateInputs } from "@/lib/utils/validate";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
-import { prisma } from "@formbricks/database";
+import { ContactAttributeSelect, Prisma, prisma } from "@formbricks/database";
 import { ZId } from "@formbricks/types/common";
 import { TContactAttributes } from "@formbricks/types/contact-attribute";
 import { DatabaseError } from "@formbricks/types/errors";
@@ -15,7 +14,7 @@ const selectContactAttribute = {
       name: true,
     },
   },
-} satisfies Prisma.ContactAttributeSelect;
+} satisfies ContactAttributeSelect;
 
 export const getContactAttributes = reactCache(async (contactId: string) => {
   validateInputs([contactId, ZId]);

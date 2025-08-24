@@ -1,16 +1,15 @@
 import { buildCommonFilterQuery, pickCommonFilter } from "@/modules/api/v2/management/lib/utils";
 import { TGetProjectTeamsFilter } from "@/modules/api/v2/organizations/[organizationId]/project-teams/types/project-teams";
 import { ApiErrorResponseV2 } from "@/modules/api/v2/types/api-error";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
-import { prisma } from "@formbricks/database";
+import { ProjectTeamFindManyArgs, prisma } from "@formbricks/database";
 import { TAuthenticationApiKey } from "@formbricks/types/auth";
 import { Result, err, ok } from "@formbricks/types/error-handlers";
 
 export const getProjectTeamsQuery = (organizationId: string, params: TGetProjectTeamsFilter) => {
   const { teamId, projectId } = params || {};
 
-  let query: Prisma.ProjectTeamFindManyArgs = {
+  let query: ProjectTeamFindManyArgs = {
     where: {
       team: {
         organizationId,
@@ -44,7 +43,7 @@ export const getProjectTeamsQuery = (organizationId: string, params: TGetProject
   const baseFilter = pickCommonFilter(params);
 
   if (baseFilter) {
-    query = buildCommonFilterQuery<Prisma.ProjectTeamFindManyArgs>(query, baseFilter);
+    query = buildCommonFilterQuery<ProjectTeamFindManyArgs>(query, baseFilter);
   }
 
   return query;

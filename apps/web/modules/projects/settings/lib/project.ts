@@ -3,13 +3,11 @@ import { isS3Configured } from "@/lib/constants";
 import { createEnvironment } from "@/lib/environment/service";
 import { deleteLocalFilesByEnvironmentId, deleteS3FilesByEnvironmentId } from "@/lib/storage/service";
 import { validateInputs } from "@/lib/utils/validate";
-import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
+import { Prisma, prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { ZId, ZString } from "@formbricks/types/common";
-import { DatabaseError, InvalidInputError, ValidationError } from "@formbricks/types/errors";
+import { DatabaseError, ValidationError } from "@formbricks/types/errors";
 import { TProject, TProjectUpdateInput, ZProject, ZProjectUpdateInput } from "@formbricks/types/project";
 
 const selectProject = {
@@ -29,7 +27,7 @@ const selectProject = {
   environments: true,
   styling: true,
   logo: true,
-};
+} as const;
 
 export const updateProject = async (
   projectId: string,
@@ -120,9 +118,10 @@ export const createProject = async (
     return updatedProject;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === PrismaErrorType.UniqueConstraintViolation) {
-        throw new InvalidInputError("A project with this name already exists in your organization");
-      }
+      // ZEN_TODO: error
+      // if (error.code === PrismaErrorType.UniqueConstraintViolation) {
+      //   throw new InvalidInputError("A project with this name already exists in your organization");
+      // }
       throw new DatabaseError(error.message);
     }
     throw error;
@@ -166,7 +165,8 @@ export const deleteProject = async (projectId: string): Promise<TProject> => {
       }
     }
 
-    return project;
+    // ZEN_TODO: json value
+    return project as unknown as TProject;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);

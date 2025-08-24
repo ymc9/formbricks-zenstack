@@ -1,6 +1,6 @@
 import "server-only";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { Prisma, ProjectWhereInput } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { ZId, ZOptionalNumber, ZString } from "@formbricks/types/common";
@@ -26,7 +26,7 @@ const selectProject = {
   environments: true,
   styling: true,
   logo: true,
-};
+} as const;
 
 export const getUserProjects = reactCache(
   async (userId: string, organizationId: string, page?: number): Promise<TProject[]> => {
@@ -43,7 +43,7 @@ export const getUserProjects = reactCache(
       throw new ValidationError("User is not a member of this organization");
     }
 
-    let projectWhereClause: Prisma.ProjectWhereInput = {};
+    let projectWhereClause: ProjectWhereInput = {};
 
     if (orgMembership.role === "member") {
       projectWhereClause = {
@@ -71,7 +71,8 @@ export const getUserProjects = reactCache(
         take: page ? ITEMS_PER_PAGE : undefined,
         skip: page ? ITEMS_PER_PAGE * (page - 1) : undefined,
       });
-      return projects;
+      // ZEN_TODO: json value
+      return projects as unknown as TProject[];
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         throw new DatabaseError(error.message);
@@ -94,7 +95,8 @@ export const getProjects = reactCache(async (organizationId: string, page?: numb
       take: page ? ITEMS_PER_PAGE : undefined,
       skip: page ? ITEMS_PER_PAGE * (page - 1) : undefined,
     });
-    return projects;
+    // ZEN_TODO: json value
+    return projects as unknown as TProject[];
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);
@@ -192,8 +194,8 @@ export const getUserProjectEnvironmentsByOrganizationIds = reactCache(
         return [];
       }
 
-      const whereConditions: Prisma.ProjectWhereInput[] = memberships.map((membership) => {
-        let projectWhereClause: Prisma.ProjectWhereInput = {
+      const whereConditions: ProjectWhereInput[] = memberships.map((membership) => {
+        let projectWhereClause: ProjectWhereInput = {
           organizationId: membership.organizationId,
         };
 

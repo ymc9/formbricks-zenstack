@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unnecessary-condition -- Required for a while loop here */
-import { Prisma } from "@prisma/client";
+import { sql } from "@zenstackhq/runtime";
 import { logger } from "@formbricks/logger";
 import type { MigrationScript } from "../../src/scripts/migration-runner";
 
@@ -66,7 +66,7 @@ export const xmAttributeRemoval: MigrationScript = {
           const [kept, ...duplicates] = attributes;
           const duplicateIds = duplicates.map((d) => d.id);
 
-          await tx.$executeRaw`DELETE FROM "ContactAttribute" WHERE id IN (${Prisma.join(duplicateIds)})`;
+          await tx.$executeRaw`DELETE FROM "ContactAttribute" WHERE id IN (${sql.join(duplicateIds)})`;
 
           deletionSummary[environmentId].push({
             email,

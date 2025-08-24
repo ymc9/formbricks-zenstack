@@ -1,6 +1,6 @@
 import { validateInputs } from "@/lib/utils/validate";
-import { Prisma, Webhook } from "@prisma/client";
 import { z } from "zod";
+import { Prisma, Webhook } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { ZId } from "@formbricks/types/common";
 import { DatabaseError } from "@formbricks/types/errors";

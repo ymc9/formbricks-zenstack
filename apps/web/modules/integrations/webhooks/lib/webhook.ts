@@ -1,8 +1,7 @@
 import { validateInputs } from "@/lib/utils/validate";
 import { isDiscordWebhook } from "@/modules/integrations/webhooks/lib/utils";
-import { Prisma, Webhook } from "@prisma/client";
+import { Prisma, Webhook } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
 import { ZId } from "@formbricks/types/common";
 import {
   DatabaseError,
@@ -50,8 +49,9 @@ export const deleteWebhook = async (id: string): Promise<boolean> => {
     return true;
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === PrismaErrorType.RelatedRecordDoesNotExist
+      error instanceof Prisma.PrismaClientKnownRequestError
+      // ZEN_TODO: error
+      // && error.code === PrismaErrorType.RelatedRecordDoesNotExist
     ) {
       throw new ResourceNotFoundError("Webhook", id);
     }

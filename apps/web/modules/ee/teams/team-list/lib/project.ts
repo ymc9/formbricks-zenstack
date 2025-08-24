@@ -1,8 +1,8 @@
 import "server-only";
 import { validateInputs } from "@/lib/utils/validate";
 import { TOrganizationProject } from "@/modules/ee/teams/team-list/types/project";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { ZString } from "@formbricks/types/common";

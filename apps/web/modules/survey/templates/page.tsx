@@ -2,7 +2,7 @@ import { getEnvironmentAuth } from "@/modules/environments/lib/utils";
 import { getProjectWithTeamIdsByEnvironmentId } from "@/modules/survey/lib/project";
 import { getTranslate } from "@/tolgee/server";
 import { redirect } from "next/navigation";
-import { TProjectConfigChannel, TProjectConfigIndustry } from "@formbricks/types/project";
+import { TProjectConfig, TProjectConfigChannel, TProjectConfigIndustry } from "@formbricks/types/project";
 import { TTemplateRole } from "@formbricks/types/templates";
 import { TemplateContainerWithPreview } from "./components/template-container";
 
@@ -35,7 +35,12 @@ export const SurveyTemplatesPage = async (props: SurveyTemplateProps) => {
     return redirect(`/environments/${environment.id}/surveys`);
   }
 
-  const prefilledFilters = [project.config.channel, project.config.industry, searchParams.role ?? null];
+  // ZEN_TODO: json value
+  const prefilledFilters = [
+    (project.config as TProjectConfig).channel,
+    (project.config as TProjectConfig).industry,
+    searchParams.role ?? null,
+  ];
 
   return (
     <TemplateContainerWithPreview

@@ -3,14 +3,20 @@ import {
   getOrganizationByEnvironmentId,
   subscribeOrganizationMembersToSurveyResponses,
 } from "@/lib/organization/service";
-import { ActionClass, Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { ActionClass, Prisma, SegmentUpdateArgs, SurveyCreateArgs, SurveySelect } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { ZId, ZOptionalNumber } from "@formbricks/types/common";
 import { DatabaseError, InvalidInputError, ResourceNotFoundError } from "@formbricks/types/errors";
 import { TSegment, ZSegmentFilters } from "@formbricks/types/segment";
-import { TSurvey, TSurveyCreateInput, ZSurvey, ZSurveyCreateInput } from "@formbricks/types/surveys/types";
+import {
+  TSurvey,
+  TSurveyCreateInput,
+  TSurveyQuestion,
+  ZSurvey,
+  ZSurveyCreateInput,
+} from "@formbricks/types/surveys/types";
 import { getActionClasses } from "../actionClass/service";
 import { ITEMS_PER_PAGE } from "../constants";
 import { capturePosthogEnvironmentEvent } from "../posthogServer";
@@ -104,7 +110,7 @@ export const selectSurvey = {
     },
   },
   followUps: true,
-} satisfies Prisma.SurveySelect;
+} as const satisfies SurveySelect;
 
 export const checkTriggersValidity = (triggers: TSurvey["triggers"], actionClasses: ActionClass[]) => {
   if (!triggers) return;
@@ -362,14 +368,16 @@ export const updateSurvey = async (updatedSurvey: TSurvey): Promise<TSurvey> => 
 
         try {
           // update the segment:
-          let updatedInput: Prisma.SegmentUpdateInput = {
-            ...segment,
+          let updatedInput: SegmentUpdateArgs["data"] = {
+            // ZEN_TODO: json value
+            ...(segment as any),
             surveys: undefined,
           };
 
           if (segment.surveys) {
             updatedInput = {
-              ...segment,
+              // ZEN_TODO: json value
+              ...(segment as any),
               surveys: {
                 connect: segment.surveys.map((surveyId) => ({ id: surveyId })),
               },
@@ -542,7 +550,8 @@ export const updateSurvey = async (updatedSurvey: TSurvey): Promise<TSurvey> => 
     let surveySegment: TSegment | null = null;
     if (prismaSurvey.segment) {
       surveySegment = {
-        ...prismaSurvey.segment,
+        // ZEN_TODO: json value
+        ...(prismaSurvey.segment as any),
         surveys: prismaSurvey.segment.surveys.map((survey) => survey.id),
       };
     }
@@ -570,6 +579,8 @@ export const createSurvey = async (
   environmentId: string,
   surveyBody: TSurveyCreateInput
 ): Promise<TSurvey> => {
+  console.log("Server createSurvey:", environmentId, surveyBody);
+
   const [parsedEnvironmentId, parsedSurveyBody] = validateInputs(
     [environmentId, ZId],
     [surveyBody, ZSurveyCreateInput]
@@ -586,7 +597,7 @@ export const createSurvey = async (
     const actionClasses = await getActionClasses(parsedEnvironmentId);
 
     // @ts-expect-error
-    let data: Omit<Prisma.SurveyCreateInput, "environment"> = {
+    let data: Omit<SurveyCreateArgs["data"], "environment"> = {
       ...restSurveyBody,
       // TODO: Create with attributeFilters
       triggers: restSurveyBody.triggers
@@ -622,12 +633,14 @@ export const createSurvey = async (
     }
 
     if (data.questions) {
-      checkForInvalidImagesInQuestions(data.questions);
+      // ZEN_TODO: json value
+      checkForInvalidImagesInQuestions(data.questions as unknown as TSurveyQuestion[]);
     }
 
     const survey = await prisma.survey.create({
       data: {
-        ...data,
+        // ZEN_TODO: check me
+        ...(data as any),
         environment: {
           connect: {
             id: parsedEnvironmentId,
@@ -762,7 +775,8 @@ export const loadNewSegmentInSurvey = async (surveyId: string, newSegmentId: str
     let surveySegment: TSegment | null = null;
     if (prismaSurvey.segment) {
       surveySegment = {
-        ...prismaSurvey.segment,
+        // ZEN_TODO: json value
+        ...(prismaSurvey.segment as any),
         surveys: prismaSurvey.segment.surveys.map((survey) => survey.id),
       };
     }

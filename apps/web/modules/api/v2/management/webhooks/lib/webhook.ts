@@ -3,8 +3,7 @@ import { getWebhooksQuery } from "@/modules/api/v2/management/webhooks/lib/utils
 import { TGetWebhooksFilter, TWebhookInput } from "@/modules/api/v2/management/webhooks/types/webhooks";
 import { ApiErrorResponseV2 } from "@/modules/api/v2/types/api-error";
 import { ApiResponseWithMeta } from "@/modules/api/v2/types/api-success";
-import { Prisma, Webhook } from "@prisma/client";
-import { prisma } from "@formbricks/database";
+import { Webhook, WebhookCreateArgs, prisma } from "@formbricks/database";
 import { Result, err, ok } from "@formbricks/types/error-handlers";
 
 export const getWebhooks = async (
@@ -52,7 +51,7 @@ export const createWebhook = async (webhook: TWebhookInput): Promise<Result<Webh
   const { environmentId, name, url, source, triggers, surveyIds } = webhook;
 
   try {
-    const prismaData: Prisma.WebhookCreateInput = {
+    const prismaData: WebhookCreateArgs["data"] = {
       environment: {
         connect: {
           id: environmentId,

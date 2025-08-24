@@ -1,6 +1,6 @@
 import { verifyPassword } from "@/modules/auth/lib/utils";
-import { User } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { User } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { InvalidInputError, ResourceNotFoundError } from "@formbricks/types/errors";
 

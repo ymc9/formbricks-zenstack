@@ -1,9 +1,8 @@
 import "server-only";
 import { TUserProject } from "@/modules/survey/list/types/projects";
 import { TProjectWithLanguages } from "@/modules/survey/list/types/surveys";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
-import { prisma } from "@formbricks/database";
+import { Prisma, ProjectWhereInput, prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { DatabaseError, ValidationError } from "@formbricks/types/errors";
 
@@ -49,7 +48,7 @@ export const getUserProjects = reactCache(
         throw new ValidationError("User is not a member of this organization");
       }
 
-      let projectWhereClause: Prisma.ProjectWhereInput = {};
+      let projectWhereClause: ProjectWhereInput = {};
 
       if (orgMembership.role === "member") {
         projectWhereClause = {

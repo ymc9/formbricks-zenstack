@@ -8,7 +8,7 @@ import { rateLimitConfigs } from "@/modules/core/rate-limit/rate-limit-configs";
 import { sendForgotPasswordEmail } from "@/modules/email";
 import { z } from "zod";
 import { OperationNotAllowedError } from "@formbricks/types/errors";
-import { ZUserEmail } from "@formbricks/types/user";
+import { TUser, ZUserEmail } from "@formbricks/types/user";
 
 const ZForgotPasswordAction = z.object({
   email: ZUserEmail,
@@ -26,7 +26,8 @@ export const forgotPasswordAction = actionClient
     const user = await getUserByEmail(parsedInput.email);
 
     if (user && user.identityProvider === "email") {
-      await sendForgotPasswordEmail(user);
+      // ZEN_TODO: json value
+      await sendForgotPasswordEmail(user as TUser);
     }
 
     return { success: true };

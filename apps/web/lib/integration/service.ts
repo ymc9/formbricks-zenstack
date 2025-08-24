@@ -1,6 +1,6 @@
 import "server-only";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
+import { Prisma } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { ZId, ZOptionalNumber, ZString } from "@formbricks/types/common";
@@ -37,15 +37,18 @@ export const createOrUpdateIntegration = async (
         },
       },
       update: {
-        ...integrationData,
+        // ZEN_TODO: json value
+        ...(integrationData as any),
         environment: { connect: { id: environmentId } },
       },
       create: {
-        ...integrationData,
+        // ZEN_TODO: json value
+        ...(integrationData as any),
         environment: { connect: { id: environmentId } },
       },
     });
-    return integration;
+    // ZEN_TODO: json value
+    return integration as unknown as TIntegration;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       logger.error(error, "Error creating or updating integration");
@@ -67,7 +70,8 @@ export const getIntegrations = reactCache(
         take: page ? ITEMS_PER_PAGE : undefined,
         skip: page ? ITEMS_PER_PAGE * (page - 1) : undefined,
       });
-      return integrations.map((integration) => transformIntegration(integration));
+      // ZEN_TODO: json value
+      return integrations.map((integration) => transformIntegration(integration as unknown as TIntegration));
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         throw new DatabaseError(error.message);
@@ -84,7 +88,8 @@ export const getIntegration = reactCache(async (integrationId: string): Promise<
         id: integrationId,
       },
     });
-    return integration ? transformIntegration(integration) : null;
+    // ZEN_TODO: json value
+    return integration ? transformIntegration(integration as unknown as TIntegration) : null;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);
@@ -106,7 +111,8 @@ export const getIntegrationByType = reactCache(
           },
         },
       });
-      return integration ? transformIntegration(integration) : null;
+      // ZEN_TODO: json value
+      return integration ? transformIntegration(integration as unknown as TIntegration) : null;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         throw new DatabaseError(error.message);
@@ -126,7 +132,8 @@ export const deleteIntegration = async (integrationId: string): Promise<TIntegra
       },
     });
 
-    return integrationData;
+    // ZEN_TODO: json value
+    return integrationData as unknown as TIntegration;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       throw new DatabaseError(error.message);

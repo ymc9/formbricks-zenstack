@@ -1,9 +1,8 @@
 import { ZWebhookUpdateSchema } from "@/modules/api/v2/management/webhooks/[webhookId]/types/webhooks";
 import { ApiErrorResponseV2 } from "@/modules/api/v2/types/api-error";
-import { Prisma, Webhook } from "@prisma/client";
 import { z } from "zod";
+import { Prisma, Webhook } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
-import { PrismaErrorType } from "@formbricks/database/types/error";
 import { Result, err, ok } from "@formbricks/types/error-handlers";
 
 export const getWebhook = async (webhookId: string) => {
@@ -46,8 +45,10 @@ export const updateWebhook = async (
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (
-        error.code === PrismaErrorType.RecordDoesNotExist ||
-        error.code === PrismaErrorType.RelatedRecordDoesNotExist
+        true
+        // ZEN_TODO: error
+        // error.code === PrismaErrorType.RecordDoesNotExist ||
+        // error.code === PrismaErrorType.RelatedRecordDoesNotExist
       ) {
         return err({
           type: "not_found",
@@ -74,8 +75,10 @@ export const deleteWebhook = async (webhookId: string): Promise<Result<Webhook, 
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (
-        error.code === PrismaErrorType.RecordDoesNotExist ||
-        error.code === PrismaErrorType.RelatedRecordDoesNotExist
+        true
+        // ZEN_TODO: error
+        // error.code === PrismaErrorType.RecordDoesNotExist ||
+        // error.code === PrismaErrorType.RelatedRecordDoesNotExist
       ) {
         return err({
           type: "not_found",

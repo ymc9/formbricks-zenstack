@@ -6,15 +6,20 @@ import { doesEnvironmentExist } from "@/modules/survey/list/lib/environment";
 import { getProjectWithLanguagesByEnvironmentId } from "@/modules/survey/list/lib/project";
 import { TProjectWithLanguages, TSurvey } from "@/modules/survey/list/types/surveys";
 import { createId } from "@paralleldrive/cuid2";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
 import { z } from "zod";
-import { prisma } from "@formbricks/database";
+import {
+  Prisma,
+  SurveyCreateArgs,
+  SurveySelect,
+  SurveyTriggerCreateArgs,
+  prisma,
+} from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { DatabaseError, ResourceNotFoundError } from "@formbricks/types/errors";
-import { TSurveyFilterCriteria } from "@formbricks/types/surveys/types";
+import { TSurveyFilterCriteria, TSurveyQuestion } from "@formbricks/types/surveys/types";
 
-export const surveySelect: Prisma.SurveySelect = {
+export const surveySelect = {
   id: true,
   createdAt: true,
   updatedAt: true,
@@ -31,7 +36,7 @@ export const surveySelect: Prisma.SurveySelect = {
   _count: {
     select: { responses: true },
   },
-};
+} as const satisfies SurveySelect;
 
 export const getSurveys = reactCache(
   async (
@@ -60,7 +65,8 @@ export const getSurveys = reactCache(
 
       return surveysPrisma.map((survey) => {
         return {
-          ...survey,
+          // ZEN_TODO: json value
+          ...(survey as any),
           responseCount: survey._count.responses,
         };
       });
@@ -110,7 +116,8 @@ export const getSurveysSortedByRelevance = reactCache(
 
       surveys = inProgressSurveys.map((survey) => {
         return {
-          ...survey,
+          // ZEN_TODO: json value
+          ...(survey as any),
           responseCount: survey._count.responses,
         };
       });
@@ -135,7 +142,8 @@ export const getSurveysSortedByRelevance = reactCache(
           ...surveys,
           ...additionalSurveys.map((survey) => {
             return {
-              ...survey,
+              // ZEN_TODO: json value
+              ...(survey as any),
               responseCount: survey._count.responses,
             };
           }),
@@ -322,7 +330,7 @@ export const copySurveyToOtherEnvironment = async (
     const hasLanguages = existingSurvey.languages && existingSurvey.languages.length > 0;
 
     // Prepare survey data
-    const surveyData: Prisma.SurveyCreateInput = {
+    const surveyData: SurveyCreateArgs["data"] = {
       ...restExistingSurvey,
       id: createId(),
       name: `${existingSurvey.name} (copy)`,
@@ -354,7 +362,8 @@ export const copySurveyToOtherEnvironment = async (
           }
         : undefined,
       triggers: {
-        create: existingSurvey.triggers.map((trigger): Prisma.SurveyTriggerCreateWithoutSurveyInput => {
+        // @ts-ignore
+        create: existingSurvey.triggers.map((trigger): Omit<SurveyTriggerCreateArgs["data"], "survey"> => {
           //check if an action class with same config already exists
           if (trigger.actionClass.type === "code") {
             const existingActionClass = existingActionClasses.find(
@@ -472,12 +481,12 @@ export const copySurveyToOtherEnvironment = async (
       },
       surveyClosedMessage: existingSurvey.surveyClosedMessage
         ? structuredClone(existingSurvey.surveyClosedMessage)
-        : Prisma.JsonNull,
-      singleUse: existingSurvey.singleUse ? structuredClone(existingSurvey.singleUse) : Prisma.JsonNull,
+        : null, // ZEN_TODO: json value Prisma.JsonNull,
+      singleUse: existingSurvey.singleUse ? structuredClone(existingSurvey.singleUse) : null, // ZEN_TODO: json value Prisma.JsonNull,
       projectOverwrites: existingSurvey.projectOverwrites
         ? structuredClone(existingSurvey.projectOverwrites)
-        : Prisma.JsonNull,
-      styling: existingSurvey.styling ? structuredClone(existingSurvey.styling) : Prisma.JsonNull,
+        : null, // ZEN_TODO: json value Prisma.JsonNull,
+      styling: existingSurvey.styling ? structuredClone(existingSurvey.styling) : null, // ZEN_TODO: json value Prisma.JsonNull,,
       segment: undefined,
       followUps: {
         createMany: {
@@ -525,7 +534,9 @@ export const copySurveyToOtherEnvironment = async (
       }
     }
 
-    if (surveyData.questions) checkForInvalidImagesInQuestions(surveyData.questions);
+    // ZEN_TOD: json value
+    if (surveyData.questions)
+      checkForInvalidImagesInQuestions(surveyData.questions as unknown as TSurveyQuestion[]);
 
     const newSurvey = await prisma.survey.create({
       data: surveyData,

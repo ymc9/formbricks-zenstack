@@ -18,6 +18,7 @@ import { getEmailVerificationDetails } from "@/modules/survey/link/lib/helper";
 import { getProjectByEnvironmentId } from "@/modules/survey/link/lib/project";
 import { type Response } from "@prisma/client";
 import { notFound } from "next/navigation";
+import { TOrganizationBilling } from "@formbricks/types/organizations";
 import { TSurvey } from "@formbricks/types/surveys/types";
 
 interface SurveyRendererProps {
@@ -55,7 +56,10 @@ export const renderSurvey = async ({
   if (!organizationBilling) {
     throw new Error("Organization not found");
   }
-  const isMultiLanguageAllowed = await getMultiLanguagePermission(organizationBilling.plan);
+  // ZEN_TODO: json value
+  const isMultiLanguageAllowed = await getMultiLanguagePermission(
+    (organizationBilling as unknown as TOrganizationBilling).plan
+  );
 
   const isSpamProtectionEnabled = Boolean(IS_RECAPTCHA_CONFIGURED && survey.recaptcha?.enabled);
 

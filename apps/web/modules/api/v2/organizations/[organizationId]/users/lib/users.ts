@@ -7,8 +7,14 @@ import {
 } from "@/modules/api/v2/organizations/[organizationId]/users/types/users";
 import { ApiErrorResponseV2 } from "@/modules/api/v2/types/api-error";
 import { ApiResponseWithMeta } from "@/modules/api/v2/types/api-success";
-import { OrganizationRole, Prisma, TeamUserRole } from "@prisma/client";
-import { prisma } from "@formbricks/database";
+import {
+  OrganizationRole,
+  TeamUserRole,
+  UserCreateArgs,
+  UserUpdateArgs,
+  ZenStackPromise,
+  prisma,
+} from "@formbricks/database";
 import { TUser } from "@formbricks/database/zod/users";
 import { Result, err, ok } from "@formbricks/types/error-handlers";
 
@@ -93,7 +99,7 @@ export const createUser = async (
       }));
     }
 
-    const prismaData: Prisma.UserCreateInput = {
+    const prismaData: UserCreateArgs["data"] = {
       name,
       email,
       isActive: isActive,
@@ -186,7 +192,7 @@ export const updateUser = async (
     existingTeams = existingUser.teamUsers.map((teamUser) => teamUser.team.name);
 
     // Build an array of operations for deleting teamUsers that are not in the input.
-    const deleteTeamOps = [] as Prisma.PrismaPromise<any>[];
+    const deleteTeamOps = [] as ZenStackPromise<typeof prisma.$schema, any>[];
     existingUser.teamUsers.forEach((teamUser) => {
       if (teams && !teams?.includes(teamUser.team.name)) {
         deleteTeamOps.push(
@@ -216,7 +222,7 @@ export const updateUser = async (
     const existingUserTeamNames = existingUser.teamUsers.map((teamUser) => teamUser.team.name);
 
     // Build an array of operations for creating new teamUsers.
-    const createTeamOps = [] as Prisma.PrismaPromise<any>[];
+    const createTeamOps = [] as ZenStackPromise<typeof prisma.$schema, any>[];
     newTeams?.forEach((team) => {
       if (!existingUserTeamNames.includes(team.name)) {
         createTeamOps.push(
@@ -240,7 +246,7 @@ export const updateUser = async (
       }
     });
 
-    const prismaData: Prisma.UserUpdateInput = {
+    const prismaData: UserUpdateArgs["data"] = {
       name: name ?? undefined,
       email: email ?? undefined,
       isActive: isActive ?? undefined,

@@ -1,8 +1,7 @@
 import { ApiErrorResponseV2 } from "@/modules/api/v2/types/api-error";
 import { TContactBulkUploadContact } from "@/modules/ee/contacts/types/contact";
 import { createId } from "@paralleldrive/cuid2";
-import { Prisma } from "@prisma/client";
-import { prisma } from "@formbricks/database";
+import { prisma, sql } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { Result, err, ok } from "@formbricks/types/error-handlers";
 
@@ -274,9 +273,9 @@ export const upsertBulkContacts = async (
             const upsertedKeys = await tx.$queryRaw<{ id: string; key: string }[]>`
             INSERT INTO "ContactAttributeKey" ("id", "key", "name", "environmentId", "created_at", "updated_at")
             SELECT 
-              unnest(${Prisma.sql`ARRAY[${batch.map(() => createId())}]`}),
-              unnest(${Prisma.sql`ARRAY[${batch.map((k) => k.key)}]`}),
-              unnest(${Prisma.sql`ARRAY[${batch.map((k) => k.name)}]`}),
+              unnest(${sql`ARRAY[${batch.map(() => createId())}]`}),
+              unnest(${sql`ARRAY[${batch.map((k) => k.key)}]`}),
+              unnest(${sql`ARRAY[${batch.map((k) => k.name)}]`}),
               ${environmentId},
               NOW(),
               NOW()
@@ -344,12 +343,12 @@ export const upsertBulkContacts = async (
               "id", "created_at", "updated_at", "contactId", "value", "attributeKeyId"
             )
             SELECT 
-              unnest(${Prisma.sql`ARRAY[${batch.map((a) => a.id)}]`}),
-              unnest(${Prisma.sql`ARRAY[${batch.map((a) => a.createdAt)}]`}),
-              unnest(${Prisma.sql`ARRAY[${batch.map((a) => a.updatedAt)}]`}),
-              unnest(${Prisma.sql`ARRAY[${batch.map((a) => a.contactId)}]`}),
-              unnest(${Prisma.sql`ARRAY[${batch.map((a) => a.value)}]`}),
-              unnest(${Prisma.sql`ARRAY[${batch.map((a) => a.attributeKeyId)}]`})
+              unnest(${sql`ARRAY[${batch.map((a) => a.id)}]`}),
+              unnest(${sql`ARRAY[${batch.map((a) => a.createdAt)}]`}),
+              unnest(${sql`ARRAY[${batch.map((a) => a.updatedAt)}]`}),
+              unnest(${sql`ARRAY[${batch.map((a) => a.contactId)}]`}),
+              unnest(${sql`ARRAY[${batch.map((a) => a.value)}]`}),
+              unnest(${sql`ARRAY[${batch.map((a) => a.attributeKeyId)}]`})
             ON CONFLICT ("contactId", "attributeKeyId") DO UPDATE SET
               "value" = EXCLUDED."value",
               "updated_at" = EXCLUDED."updated_at"
@@ -358,7 +357,7 @@ export const upsertBulkContacts = async (
         }
       },
       {
-        timeout: 10 * 1000, // 10 seconds
+        // timeout: 10 * 1000, // 10 seconds
       }
     );
 

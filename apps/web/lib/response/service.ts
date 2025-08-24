@@ -1,7 +1,7 @@
 import "server-only";
-import { Prisma } from "@prisma/client";
 import { cache as reactCache } from "react";
 import { z } from "zod";
+import { Prisma, ResponseGetPayload, ResponseSelect, ResponseWhereInput } from "@formbricks/database";
 import { prisma } from "@formbricks/database";
 import { logger } from "@formbricks/logger";
 import { ZId, ZOptionalNumber, ZString } from "@formbricks/types/common";
@@ -71,10 +71,10 @@ export const responseSelection = {
       },
     },
   },
-} satisfies Prisma.ResponseSelect;
+} satisfies ResponseSelect;
 
 export const getResponseContact = (
-  responsePrisma: Prisma.ResponseGetPayload<{ select: typeof responseSelection }>
+  responsePrisma: ResponseGetPayload<{ select: typeof responseSelection }>
 ): TResponseContact | null => {
   if (!responsePrisma.contact) return null;
 
@@ -116,8 +116,9 @@ export const getResponsesByContactId = reactCache(
               ?.value as string,
           };
 
+          // ZEN_TODO: json value
           responses.push({
-            ...response,
+            ...(response as any),
             contact: responseContact,
 
             tags: response.tags.map((tagPrisma: { tag: TTag }) => tagPrisma.tag),
@@ -153,7 +154,8 @@ export const getResponseBySingleUseId = reactCache(
       }
 
       const response: TResponse = {
-        ...responsePrisma,
+        // ZEN_TODO: json value
+        ...(responsePrisma as any),
         contact: getResponseContact(responsePrisma),
         tags: responsePrisma.tags.map((tagPrisma: { tag: TTag }) => tagPrisma.tag),
       };
@@ -185,7 +187,8 @@ export const getResponse = reactCache(async (responseId: string): Promise<TRespo
     }
 
     const response: TResponse = {
-      ...responsePrisma,
+      // ZEN_TODO: json value
+      ...(responsePrisma as any),
       contact: getResponseContact(responsePrisma),
       tags: responsePrisma.tags.map((tagPrisma: { tag: TTag }) => tagPrisma.tag),
     };
@@ -209,7 +212,8 @@ export const getResponseFilteringValues = reactCache(async (surveyId: string) =>
       throw new ResourceNotFoundError("Survey", surveyId);
     }
 
-    const responses = await prisma.response.findMany({
+    // ZEN_TODO: json value
+    const responses = (await prisma.response.findMany({
       where: {
         surveyId,
       },
@@ -218,7 +222,7 @@ export const getResponseFilteringValues = reactCache(async (surveyId: string) =>
         meta: true,
         contactAttributes: true,
       },
-    });
+    })) as unknown as TResponse[];
 
     const contactAttributes = getResponseContactAttributes(responses);
     const meta = getResponseMeta(responses);
@@ -254,7 +258,7 @@ export const getResponses = reactCache(
     const survey = await getSurvey(surveyId);
     if (!survey) return [];
     try {
-      const whereClause: Prisma.ResponseWhereInput = {
+      const whereClause: ResponseWhereInput = {
         surveyId,
         ...buildWhereClause(survey, filterCriteria),
       };
@@ -284,7 +288,8 @@ export const getResponses = reactCache(
       const transformedResponses: TResponse[] = await Promise.all(
         responses.map((responsePrisma) => {
           return {
-            ...responsePrisma,
+            // ZEN_TODO: json value
+            ...(responsePrisma as any),
             contact: getResponseContact(responsePrisma),
             tags: responsePrisma.tags.map((tagPrisma: { tag: TTag }) => tagPrisma.tag),
           };
@@ -410,7 +415,8 @@ export const getResponsesByEnvironmentId = reactCache(
       const transformedResponses: TResponse[] = await Promise.all(
         responses.map(async (responsePrisma) => {
           return {
-            ...responsePrisma,
+            // ZEN_TODO: json value
+            ...(responsePrisma as any),
             contact: getResponseContact(responsePrisma),
             tags: responsePrisma.tags.map((tagPrisma: { tag: TTag }) => tagPrisma.tag),
           };
@@ -448,7 +454,8 @@ export const updateResponse = async (
 
     // merge data object
     const data = {
-      ...currentResponse.data,
+      // ZEN_TODO: json value
+      ...(currentResponse.data as any),
       ...responseInput.data,
     };
     const ttc = responseInput.ttc
@@ -458,7 +465,8 @@ export const updateResponse = async (
       : {};
     const language = responseInput.language;
     const variables = {
-      ...currentResponse.variables,
+      // ZEN_TODO: json value
+      ...(currentResponse.variables as any),
       ...responseInput.variables,
     };
 
@@ -478,7 +486,8 @@ export const updateResponse = async (
     });
 
     const response: TResponse = {
-      ...responsePrisma,
+      // ZEN_TODO: json value
+      ...(responsePrisma as any),
       contact: getResponseContact(responsePrisma),
       tags: responsePrisma.tags.map((tagPrisma: { tag: TTag }) => tagPrisma.tag),
     };
@@ -533,9 +542,9 @@ export const deleteResponse = async (responseId: string): Promise<TResponse> => 
     });
 
     const response: TResponse = {
-      ...responsePrisma,
+      // ZEN_TODO: json value
+      ...(responsePrisma as any),
       contact: getResponseContact(responsePrisma),
-
       tags: responsePrisma.tags.map((tagPrisma: { tag: TTag }) => tagPrisma.tag),
     };
 
@@ -547,7 +556,8 @@ export const deleteResponse = async (responseId: string): Promise<TResponse> => 
     if (survey) {
       await findAndDeleteUploadedFilesInResponse(
         {
-          ...responsePrisma,
+          // ZEN_TODO: json value
+          ...(responsePrisma as any),
           contact: getResponseContact(responsePrisma),
           tags: responsePrisma.tags.map((tag) => tag.tag),
         },
